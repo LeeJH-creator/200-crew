@@ -1,0 +1,66 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:0});
+const km=x=>x===null||x===undefined?'—':num(x)+' km';
+const pct=x=>x===null||x===undefined?'—':num(x*100)+'%';
+const signed=x=>x===null||x===undefined?'—':(x>0?'+':'')+num(x);
+const stat=(label,value,sub='')=>'<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b><small>'+esc(sub)+'</small></div>';
+const nameButton=x=>'<button class="member" data-member="'+esc(x.id)+'">'+esc(x.name)+'</button>';
+const blank=(n,msg)=>'<tr><td colspan="'+n+'" class="empty">'+esc(msg)+'</td></tr>';
+let data=Crew.validate(structuredClone(window.CREW_DATA)), dirty=false;
+let selectedMonth=data.months.map(m=>m.month).sort().at(-1)||'2026-12', selectedYear=selectedMonth.slice(0,4), selectedPerson=Crew.members(data)[0]?.id;
+function populateSelect(el,items,value){el.innerHTML=items.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');if(items.some(x=>x[0]===value))el.value=value}
+function years(){return [...new Set(data.months.map(m=>m.month.slice(0,4)))].sort().reverse()}
+function updateSelectors(){
+ let ys=years(); if(!ys.length)ys=[selectedYear];
+ populateSelect($('yearSelect'),ys.map(y=>[y,y+'년']),selectedYear);
+ populateSelect($('personalYear'),ys.map(y=>[y,y+'년']),selectedYear);
+ let persons=Crew.members(data);if(!persons.some(x=>x.id===selectedPerson))selectedPerson=persons[0]?.id;
+ populateSelect($('personSelect'),persons.map(x=>[x.id,x.name]),selectedPerson);
+ let yr=selectedMonth.slice(0,4), months=Array.from({length:12},(_,i)=>yr+'-'+String(i+1).padStart(2,'0'));
+ populateSelect($('monthSelect'),months.map(m=>[m,m.slice(5)+'월']),selectedMonth);
+ $('monthYearButtons').innerHTML=ys.map(y=>'<button class="'+(yr===y?'active':'')+'" data-year="'+esc(y)+'">'+esc(y)+'년</button>').join('');
+ $('monthButtons').innerHTML=months.map(m=>'<button class="'+(m===selectedMonth?'active':data.months.some(x=>x.month===m)?'':'unavailable')+'" data-month="'+esc(m)+'">'+Number(m.slice(5))+'월</button>').join('');
+ $('mode').textContent=data.demo?'테스트 데이터':dirty?'미리보기':'게시 자료';
+ $('mode').classList.toggle('warn',data.demo||dirty);
+ $('footerStatus').textContent=data.demo?'가상 회원·거리로 테스트 중':dirty?'미리보기 변경 사항 · 공개 전 data.js 저장 필요':'200 CREW · 자료 기준일은 월별 표시';
+}
+function monthlyView(){
+ let x=Crew.monthly(data,selectedMonth);
+ if(!x){$('monthInfo').textContent=selectedMonth+' · 등록된 자료 없음';$('monthStats').innerHTML='';$('monthRows').innerHTML=blank(8,'아직 자료가 등록되지 않았습니다.');return}
+ $('monthInfo').textContent= x.month+' · '+x.m.asOf+' 기준 · '+(x.m.final?'월말 확정':'진행 중 (월말 미확정)');
+ $('monthStats').innerHTML=stat('참가자',x.rows.length+'명','등록된 순위표 인원')+stat('200km 달성',x.achieved+'명',x.rows.length?'달성률 '+pct(x.achieved/x.rows.length):'—')+stat('월말 예상 달성',x.projected+'명',x.m.final?'최종':'현재 거리 ÷ 경과일 × 월 일수')+stat('평균 거리',km(x.average),'전체 '+km(x.total));
+ const q=$('query').value.trim().toLowerCase(),rows=x.rows.filter(r=>r.name.toLowerCase().includes(q));
+ $('monthRows').innerHTML=rows.length?rows.map(r=>'<tr><td class="rank '+(r.rank<=3?'top':'')+'">'+r.rank+'</td><td>'+nameButton(r)+'</td><td><strong>'+km(r.km)+'</strong></td><td><span class="status '+(!r.achieved?'wait':'')+'">'+(r.achieved?'달성':'진행')+'</span></td><td>'+km(r.remaining)+'</td><td>'+km(r.estimate)+'</td><td class="'+(r.delta>0?'positive':r.delta<0?'negative':'')+'">'+signed(r.delta)+'</td><td class="'+(r.rate>0?'positive':r.rate<0?'negative':'')+'">'+pct(r.rate)+'</td></tr>').join(''):blank(8,'해당 회원이 없습니다.');
+}
+function annualView(){
+ let a=Crew.annual(data,selectedYear);$('annualInfo').textContent=selectedYear+'년 · '+a.coverage+'/12개월 등록 · '+a.finalCount+'개월 확정 (미등록 월 제외)';
+ let sum=a.rows.reduce((s,x)=>s+x.total,0), count=a.rows.reduce((s,x)=>s+x.participated,0), ach=a.rows.reduce((s,x)=>s+x.achieved,0);
+ $('yearStats').innerHTML=stat('누적 참가 회원',a.rows.length+'명')+stat('누적거리',km(sum),'등록된 모든 월 합계')+stat('200km 달성',ach+'회','회원별 달성 횟수 합계')+stat('전체 달성률',count?pct(ach/count):'—',count+' 참가 건 기준');
+ const months=Array.from({length:12},(_,i)=>selectedYear+'-'+String(i+1).padStart(2,'0'));
+ $('annualHead').innerHTML='<tr><th>순위</th><th>회원</th><th>누적 km</th><th>참가</th><th>달성</th><th>달성률</th><th>평균 km</th>'+months.map(m=>'<th>'+Number(m.slice(5))+'월</th>').join('')+'</tr>';
+ $('annualRows').innerHTML=a.rows.length?a.rows.map((r,i)=>'<tr><td class="rank '+(i<3?'top':'')+'">'+(i+1)+'</td><td>'+nameButton(r)+'</td><td><strong>'+num(r.total)+'</strong></td><td>'+r.participated+'회</td><td>'+r.achieved+'회</td><td>'+pct(r.rate)+'</td><td>'+num(r.average)+'</td>'+months.map(m=>'<td class="'+(r.monthly[m]>=200?'positive':'')+'">'+num(r.monthly[m])+'</td>').join('')+'</tr>').join(''):blank(19,'해당 연도의 자료가 없습니다.');
+}
+function personalView(){
+ let a=Crew.annual(data,selectedYear), r=a.rows.find(x=>x.id===selectedPerson), p=Crew.members(data).find(x=>x.id===selectedPerson);
+ $('personalName').textContent=p?p.name+' 개인 기록':'개인별 누적 기록';
+ $('personalInfo').textContent=selectedYear+'년 · 등록된 참가 기록 기준';
+ let life=data.months.flatMap(m=>m.members).filter(x=>x.id===selectedPerson),lifeSum=life.reduce((s,x)=>s+x.km,0);
+ $('personStats').innerHTML=stat('선택 연도 누적',r?km(r.total):'—')+stat('전체 기간 누적',life.length?km(lifeSum):'—')+stat('200km 달성',r?r.achieved+'회':'—',r?'달성률 '+pct(r.rate):'')+stat('참가월 평균',r?km(r.average):'—',r?r.participated+'개월 참가':'');
+ let months=Array.from({length:12},(_,i)=>selectedYear+'-'+String(i+1).padStart(2,'0')),max=Math.max(200,...Object.values(r?.monthly||{}))*1.12, line=200/max*100, cumul=0;
+ $('personChart').innerHTML=months.map(m=>{let d=r?.monthly[m];return '<div class="bar-col"><b>'+(d===undefined?'—':num(d))+'</b><div class="bar-track"><span class="goal-line" style="bottom:'+line+'%"></span><div class="bar '+(d>=200?'hit':'')+'" style="height:'+((d||0)/max*100)+'%"></div></div><span>'+Number(m.slice(5))+'월</span></div>'}).join('');
+ $('personRows').innerHTML=months.map(m=>{let d=r?.monthly[m],src=data.months.find(x=>x.month===m);if(d!==undefined)cumul+=d;return '<tr><td>'+Number(m.slice(5))+'월</td><td>'+km(d)+'</td><td>'+(d===undefined?'—':km(cumul))+'</td><td>'+(d===undefined?'—':d>=200?'달성':'미달성')+'</td><td>'+esc(src?src.asOf+(src.final?'':' (진행 중)'):'—')+'</td></tr>'}).join('');
+}
+function refresh(){updateSelectors();monthlyView();annualView();personalView()}
+function show(view){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==view);document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.view===view);t.setAttribute('aria-selected',String(t.dataset.view===view));});}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.view)show(b.dataset.view);if(b.dataset.month){selectedMonth=b.dataset.month;selectedYear=selectedMonth.slice(0,4);refresh()}if(b.dataset.year){let ms=data.months.filter(x=>x.month.startsWith(b.dataset.year+'-')).map(x=>x.month).sort();selectedMonth=ms.at(-1)||b.dataset.year+'-01';selectedYear=b.dataset.year;refresh()}if(b.dataset.member){selectedPerson=b.dataset.member;refresh();show('personal')}});
+$('query').addEventListener('input',monthlyView);
+$('monthSelect').addEventListener('change',e=>{selectedMonth=e.target.value;selectedYear=selectedMonth.slice(0,4);refresh()});
+$('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
+$('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
+$('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;personalView()});
+$('importBtn').addEventListener('click',()=>{try{let month=$('importMonth').value,asOf=$('asOf').value,final=$('final').checked;let rows=Crew.parseCSV($('paste').value);if(!rows.length)throw Error('회원 기록이 없습니다.');if(final&&Number(asOf.slice(8))!==Crew.monthDays(month))throw Error('월말 확정은 해당 월의 마지막 날짜로 입력해주세요.');let base=data.demo?{schemaVersion:1,demo:false,months:[]}:data;data=Crew.replaceMonth(base,{month,asOf,final,members:rows});dirty=true;selectedMonth=month;selectedYear=month.slice(0,4);refresh();$('adminMsg').textContent=month+' '+rows.length+'명 반영됨. 월간/연간/개인 탭에서 확인한 뒤 data.js를 다운로드하세요.'}catch(e){$('adminMsg').textContent='확인 필요: '+e.message}});
+$('exportBtn').addEventListener('click',()=>{let b=new Blob(['window.CREW_DATA = '+JSON.stringify(data,null,2)+';\n'],{type:'text/javascript'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='data.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('adminMsg').textContent='다운로드 파일을 GitHub에서 교체해야 다른 회원 화면에도 반영됩니다.'});
+$('resetBtn').addEventListener('click',()=>{if(dirty&&!confirm('미리보기 변경을 삭제하고 원래 자료로 돌아갈까요?'))return;data=Crew.validate(structuredClone(window.CREW_DATA));dirty=false;selectedMonth=data.months.map(m=>m.month).sort().at(-1)||'2026-12';selectedYear=selectedMonth.slice(0,4);refresh();$('adminMsg').textContent='기존 자료로 복원했습니다.'});
+refresh();

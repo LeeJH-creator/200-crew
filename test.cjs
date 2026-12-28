@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),C=require('./model.js');
+const ctx={window:{}};vm.runInNewContext(fs.readFileSync(__dirname+'/data.js','utf8'),ctx);const d=C.validate(ctx.window.CREW_DATA);
+const dec=C.monthly(d,'2026-12');assert.equal(dec.rows.length,8);assert.equal(dec.days,28);assert.equal(dec.rem,3);assert.equal(dec.rows.length,8);assert(dec.rows.every((x,i)=>!i||x.km<=dec.rows[i-1].km));assert.equal(dec.achieved,dec.rows.filter(x=>x.km>=200).length);
+const a=C.annual(d,'2026');assert.equal(a.coverage,12);assert.equal(a.finalCount,11);const id=a.rows[0].id;assert.equal(a.rows[0].total,C.round(d.months.flatMap(m=>m.members).filter(x=>x.id===id).reduce((s,x)=>s+x.km,0)));
+const base={schemaVersion:1,demo:false,months:[]};let m=C.replaceMonth(base,{month:'2026-11',asOf:'2026-11-30',final:true,members:C.parseCSV('id,이름,km\na,회원 A,0\nb,회원 B,199.9')});
+m=C.replaceMonth(m,{month:'2026-12',asOf:'2026-12-28',final:false,members:C.parseCSV('id\t이름\tkm\na\t회원 A\t200\nb\t회원 B\t180\nc\t회원 C\t250')});
+let v=C.monthly(m,'2026-12'),r=v.rows.find(x=>x.id==='a'),b=v.rows.find(x=>x.id==='b'),c=v.rows.find(x=>x.id==='c');assert.equal(r.achieved,true);assert.equal(r.remaining,0);assert.equal(r.delta,200);assert.equal(r.rate,null);assert.equal(c.last,null);assert.equal(b.delta,-19.9);assert.equal(v.achieved,2);
+m=C.replaceMonth(m,{month:'2026-12',asOf:'2026-12-31',final:true,members:C.parseCSV('이름,km\n회원 Z,215')});assert.equal(C.monthly(m,'2026-12').rows.length,1);assert.equal(C.annual(m,'2026').rows.length,3);
+assert.throws(()=>C.parseCSV('이름,km\n회원 A,1\n회원 A,2'));assert.throws(()=>C.parseCSV('이름,km\n회원 B,-1'));assert.throws(()=>C.parseCSV('이름,km\n회원 C,'));
+assert.equal(C.prevMonth('2027-01'),'2026-12');const html=fs.readFileSync(__dirname+'/index.html','utf8'), app=fs.readFileSync(__dirname+'/app.js','utf8');for (let match of app.matchAll(/\$\('([^']+)'\)/g)){assert(html.includes('id="'+match[1]+'"'),'missing ID '+match[1])}
+console.log('PASS: synthetic data, ranking, monthly/annual totals, missing/zero, replacement, duplicate/negative validation, year transition and UI element IDs. December:',dec.rows.length,dec.achieved,dec.total,'annual members',a.rows.length);
