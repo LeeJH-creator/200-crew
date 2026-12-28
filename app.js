@@ -22,9 +22,9 @@ function updateSelectors(){
  populateSelect($('monthSelect'),months.map(m=>[m,m.slice(5)+'월']),selectedMonth);
  $('monthYearButtons').innerHTML=ys.map(y=>'<button class="'+(yr===y?'active':'')+'" data-year="'+esc(y)+'">'+esc(y)+'년</button>').join('');
  $('monthButtons').innerHTML=months.map(m=>'<button class="'+(m===selectedMonth?'active':data.months.some(x=>x.month===m)?'':'unavailable')+'" data-month="'+esc(m)+'">'+Number(m.slice(5))+'월</button>').join('');
- $('mode').textContent=data.demo?'테스트 데이터':dirty?'미리보기':'게시 자료';
+ $('mode').textContent=data.demo?'테스트 데이터':'회원 전용';
  $('mode').classList.toggle('warn',data.demo||dirty);
- $('footerStatus').textContent=data.demo?'가상 회원·거리로 테스트 중':dirty?'미리보기 변경 사항 · 공개 전 data.js 저장 필요':'200 CREW · 자료 기준일은 월별 표시';
+ $('footerStatus').textContent=data.demo?'가상 회원·거리로 테스트 중':'200 CREW · 회원 전용 기록 · 자료 기준일은 월별 표시';
 }
 function monthlyView(){
  let x=Crew.monthly(data,selectedMonth);
@@ -60,7 +60,5 @@ $('monthSelect').addEventListener('change',e=>{selectedMonth=e.target.value;sele
 $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;personalView()});
-$('importBtn').addEventListener('click',()=>{try{let month=$('importMonth').value,asOf=$('asOf').value,final=$('final').checked;let rows=Crew.parseCSV($('paste').value);if(!rows.length)throw Error('회원 기록이 없습니다.');if(final&&Number(asOf.slice(8))!==Crew.monthDays(month))throw Error('월말 확정은 해당 월의 마지막 날짜로 입력해주세요.');let base=data.demo?{schemaVersion:1,demo:false,months:[]}:data;data=Crew.replaceMonth(base,{month,asOf,final,members:rows});dirty=true;selectedMonth=month;selectedYear=month.slice(0,4);refresh();$('adminMsg').textContent=month+' '+rows.length+'명 반영됨. 월간/연간/개인 탭에서 확인한 뒤 data.js를 다운로드하세요.'}catch(e){$('adminMsg').textContent='확인 필요: '+e.message}});
-$('exportBtn').addEventListener('click',()=>{let b=new Blob(['window.CREW_DATA = '+JSON.stringify(data,null,2)+';\n'],{type:'text/javascript'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='data.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('adminMsg').textContent='다운로드 파일을 GitHub에서 교체해야 다른 회원 화면에도 반영됩니다.'});
-$('resetBtn').addEventListener('click',()=>{if(dirty&&!confirm('미리보기 변경을 삭제하고 원래 자료로 돌아갈까요?'))return;data=Crew.validate(structuredClone(window.CREW_DATA));dirty=false;selectedMonth=data.months.map(m=>m.month).sort().at(-1)||'2026-12';selectedYear=selectedMonth.slice(0,4);refresh();$('adminMsg').textContent='기존 자료로 복원했습니다.'});
 refresh();
+$('lock').addEventListener('click',()=>{location.replace(location.pathname+location.search);location.reload()});
