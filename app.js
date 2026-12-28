@@ -61,4 +61,6 @@ $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refres
 $('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;personalView()});
 refresh();
-$('lock').addEventListener('click',()=>{location.replace(location.pathname+location.search);location.reload()});
+$('lock').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()});
+
+window.CREW_READY=true;
