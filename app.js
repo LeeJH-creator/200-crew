@@ -1,5 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id);
+// Existing shared links may temporarily load an older cached HTML document.
+// Do not attempt to render missing elements; navigate to the current HTML.
+if(!$('achievements')){
+ const u=new URL(location.href);
+ if(u.searchParams.get('v')!=='3'){u.searchParams.set('v','3');location.replace(u.href)}
+}
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:0});
 const km=x=>x===null||x===undefined?'—':num(x)+' km';
@@ -15,7 +22,7 @@ function years(){return [...new Set(data.months.map(m=>m.month.slice(0,4)))].sor
 function updateSelectors(){
  let ys=years(); if(!ys.length)ys=[selectedYear];
  populateSelect($('yearSelect'),ys.map(y=>[y,y+'년']),selectedYear);
- populateSelect($('achievementYear'),ys.map(y=>[y,y+'년']),selectedYear);
+ if($('achievementYear'))populateSelect($('achievementYear'),ys.map(y=>[y,y+'년']),selectedYear);
  populateSelect($('personalYear'),ys.map(y=>[y,y+'년']),selectedYear);
  let persons=Crew.members(data);if(!persons.some(x=>x.id===selectedPerson))selectedPerson=persons[0]?.id;
  populateSelect($('personSelect'),persons.map(x=>[x.id,x.name]),selectedPerson);
@@ -44,6 +51,7 @@ function annualView(){
  $('annualRows').innerHTML=a.rows.length?a.rows.map((r,i)=>'<tr><td class="rank '+(i<3?'top':'')+'">'+(i+1)+'</td><td>'+nameButton(r)+'</td><td><strong>'+num(r.total)+'</strong></td><td>'+r.participated+'회</td><td>'+r.achieved+'회</td><td>'+pct(r.rate)+'</td><td>'+num(r.average)+'</td>'+months.map(m=>'<td class="'+(r.monthly[m]>=200?'positive':'')+'">'+num(r.monthly[m])+'</td>').join('')+'</tr>').join(''):blank(19,'해당 연도의 자료가 없습니다.');
 }
 function achievementView(){
+ if(!$('achievements')||!Crew.achievementSummary)return;
  const a=Crew.achievementSummary(data,selectedYear);
  $('achievementInfo').textContent=selectedYear+'년 · 월말 확정 '+a.completed+'개월 기준';
  $('achievementStats').innerHTML=stat('200km 달성 회원',a.achievers+'명','1회 이상 달성')+stat('전체 달성',a.achievements+'회','월별 달성 합산')+stat('매월 달성',a.completed?a.perfect+'명':'—',a.completed?a.completed+'개월 모두 달성':'확정 월 없음')+stat('달성 경험률',a.participants?pct(a.achievers/a.participants):'—',a.participants+'명 중');
@@ -67,7 +75,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 $('query').addEventListener('input',monthlyView);
 $('monthSelect').addEventListener('change',e=>{selectedMonth=e.target.value;selectedYear=selectedMonth.slice(0,4);refresh()});
 $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
-$('achievementYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
+$('achievementYear')?.addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;personalView()});
 refresh();
