@@ -52,7 +52,7 @@ label input,label select{font-size:16px;min-height:44px}
 .sort-head:hover,.sort-head:focus-visible{color:#1d4ed8}
 .sort-arrow{color:#526479;font-size:12px}
 .annual-scroll{position:relative;isolation:isolate}
-.annual-table{border-collapse:separate;border-spacing:0;--rank-width:64px;--member-width:115px}
+.annual-table{border-collapse:separate;border-spacing:0;--rank-width:64px;--member-width:84px}
 .annual-table th:first-child,.annual-table td:first-child:not([colspan]){position:sticky;left:0;z-index:2;min-width:var(--rank-width);max-width:var(--rank-width);width:var(--rank-width);background:#fff}
 .annual-table th:nth-child(2),.annual-table td:nth-child(2){position:sticky;left:var(--rank-width);z-index:2;min-width:var(--member-width);width:var(--member-width);background:#fff;box-shadow:2px 0 3px #33415519}
 .annual-table tbody tr:nth-child(even) td:nth-child(-n+2){background:#f8fafc}
@@ -75,7 +75,7 @@ label input,label select{font-size:16px;min-height:44px}
 .chart-detail{color:var(--muted);font-size:14px;margin:4px 0 8px;min-height:24px}
 .date-provisional{display:block;color:#92400e;font-size:12px}
 .monthly-scroll{position:relative;isolation:isolate}
-.monthly-table{border-collapse:separate;border-spacing:0;table-layout:fixed;--rank-width:64px;--member-width:115px;width:calc(var(--rank-width) + var(--member-width) + 690px)}
+.monthly-table{border-collapse:separate;border-spacing:0;table-layout:fixed;--rank-width:64px;--member-width:84px;width:calc(var(--rank-width) + var(--member-width) + 690px)}
 .monthly-table.provisional{width:calc(var(--rank-width) + var(--member-width) + 1000px)}
 .monthly-table th:first-child,.monthly-table td:first-child:not([colspan]){position:sticky;left:0;z-index:2;min-width:var(--rank-width);max-width:var(--rank-width);width:var(--rank-width);background:#fff;padding-left:6px;padding-right:6px}
 .monthly-table th:nth-child(2),.monthly-table td:nth-child(2){position:sticky;left:var(--rank-width);z-index:2;min-width:var(--member-width);width:var(--member-width);background:#fff;box-shadow:2px 0 3px #33415519}
@@ -113,7 +113,7 @@ label input,label select{font-size:16px;min-height:44px}
  .year-buttons button,.month-buttons button{font-size:15px;min-width:44px;min-height:44px;padding:6px 9px}
  .month-buttons{display:none}.mobile-month{display:flex}
  .panel table th,.panel table td{padding:11px 10px}
- .annual-table,.monthly-table{--rank-width:58px;--member-width:108px}
+ .annual-table,.monthly-table{--rank-width:58px;--member-width:80px}
  .annual-table th:first-child,.annual-table td:first-child,.monthly-table th:first-child,.monthly-table td:first-child{padding-left:5px;padding-right:5px}
  .scroll-tip{display:block;font-size:13px;color:var(--muted);margin:4px 0 8px}
  .achievement-table-wrap{display:none}
@@ -213,3 +213,6 @@ label input,label select{font-size:16px;min-height:44px}
 .pin-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.pin-actions .hint{margin:0}
 .badge-board-icon svg{width:22px;height:22px;display:block}.recognition-chip svg{width:18px;height:18px;display:block;flex:none}
 @media(max-width:740px){.monthly-cards{grid-template-columns:1fr}.month-tools{align-items:stretch;gap:7px}.month-filters,.month-layout{width:100%}.month-layout button{flex:1}.filter-chip,.month-layout button,.pin-button{min-height:44px}.card-sort{justify-content:space-between}.near-person{max-width:100%}}
+
+/* Give wider comparison columns priority, while keeping valid sticky offsets. */
+.monthly-table th:nth-child(2),.monthly-table td:nth-child(2),.annual-table th:nth-child(2),.annual-table td:nth-child(2){max-width:var(--member-width);padding-left:8px;padding-right:6px}
