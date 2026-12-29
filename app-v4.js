@@ -1,5 +1,5 @@
 'use strict';
-if(!document.getElementById('achievementCards')){const u=new URL(location.href);if(u.searchParams.get('v')!=='8'){u.searchParams.set('v','8');location.replace(u.href)}}
+if(!document.getElementById('rankNeighbors')){const u=new URL(location.href);if(u.searchParams.get('v')!=='9'){u.searchParams.set('v','9');location.replace(u.href)}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:0});
