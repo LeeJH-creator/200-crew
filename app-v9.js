@@ -1,9 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 // Upgrade old cached entry pages without changing the member-link fragment.
-if(!$('rankNeighbors')){
+if(!$('weeklyGrowth')){
  const u=new URL(location.href);
- if(u.searchParams.get('v')!=='9'){u.searchParams.set('v','9');location.replace(u.href)}
+ if(u.searchParams.get('v')!=='10'){u.searchParams.set('v','10');location.replace(u.href)}
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:1});
@@ -207,11 +207,27 @@ function personalNeighbors(p){
  const behind=b?'<span class="neighbor-side"><span class="neighbor-label">뒤</span> <strong>'+b.rank+'위 '+esc(b.name)+'님</strong>과 '+(x.trailGap===0?'동률':'<b>'+num(x.trailGap)+' km</b> 차')+'</span>':'<span class="neighbor-side"><span class="neighbor-label">뒤</span> 다음 순위 없음</span>';
  box.innerHTML=heading+'<div class="neighbor-self">현재 <strong>'+rank+'위</strong> · '+km(x.self.km)+'</div><div class="neighbor-comparison">'+ahead+behind+'</div><p class="neighbor-caption">선택 연도의 최신 등록 월 누적거리 기준 · 같은 거리는 공동 순위 · 앞 회원과의 차이는 현재 동률까지의 거리입니다.</p>';
 }
+function personalWeekly(p){
+ const box=$('weeklyGrowth');if(!box)return;
+ const x=p?CrewWeekly.summary(data,p.id,selectedYear):null;
+ const head='<div class="weekly-title"><h3>🌱 주간 성장 카드</h3><span>순위보다 꾸준함</span></div>';
+ if(!x||x.monthKm===null){box.innerHTML=head+'<p class="hint">선택 연도의 최신 월에 등록된 기록이 없습니다.</p>';return}
+ const goalPercent=Math.round(x.monthKm/200*100),remaining=Math.max(0,Crew.round(200-x.monthKm));
+ let progress='<div class="weekly-goal"><span>'+Number(x.month.month.slice(5))+'월 200km 목표 · '+(x.month.final?'확정':'잠정')+'</span><strong>'+km(x.monthKm)+' / 200 km</strong></div><div class="weekly-progress" role="progressbar" aria-label="월 200km 목표" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,goalPercent)+'"><span style="width:'+Math.min(100,goalPercent)+'%"></span></div><div class="weekly-goal-end"><b>'+goalPercent+'%</b><span>'+ (remaining===0?'목표 달성!':km(remaining)+' 남았어요')+'</span></div>';
+ if(!x.latest){box.innerHTML=head+progress+'<p class="hint">이 기간에는 주간 비교용 집계 자료가 없습니다.</p>';return}
+ const lab=s=>s?.asOf+(s?.asOfTime?' '+s.asOfTime.slice(0,5):'');
+ const msg=g=>g?.reason==='corrected'?'기록 정정 확인 필요':g?.reason==='unfinalized'?'전월 확정 후 비교 가능':g?.reason==='member'?'회원별 비교 자료 부족':'7일 간격 자료 수집 중';
+ const a=x.recent?.km,b=x.previous?.km;
+ const fmt=(g)=>g?.km!==null&&g?.km!==undefined?km(g.km):'—';
+ const delta=x.delta===null?'—':signed(x.delta)+' km';
+ box.innerHTML=head+progress+'<div class="weekly-grid">'+stat('최근 7일 증가',fmt(x.recent),a===null?msg(x.recent):x.priorDay.slice(5)+' → '+x.latest.asOf.slice(5))+stat('그 전 7일 증가',fmt(x.previous),b===null?msg(x.previous):x.earlierDay.slice(5)+' → '+x.priorDay.slice(5))+stat('주간 변화',delta,x.delta===null?'두 구간 비교 자료 필요':'최근 7일 − 직전 7일')+'</div><p class="weekly-caption">집계 기준 '+esc(lab(x.latest))+' KST · 같은 날짜 간격의 누적거리 차이입니다. 실제 달리기 날짜나 횟수와 다를 수 있으며, 누락 자료는 추정하지 않습니다.</p>';
+}
 function personalView(){
  let a=Crew.annual(data,selectedYear), r=a.rows.find(x=>x.id===selectedPerson), p=Crew.members(data).find(x=>x.id===selectedPerson);
  let confirmed=Crew.annual({...data,months:data.months.filter(m=>m.final)},selectedYear).rows.find(x=>x.id===selectedPerson);
  $('personalName').textContent=p?p.name+' 개인 기록':'개인별 누적 기록';
  personalNeighbors(p);
+ personalWeekly(p);
  $('personalInfo').textContent=selectedYear+'년 · 누적은 잠정 포함 · 달성 횟수는 확정 월 기준';
  let life=data.months.flatMap(m=>m.members).filter(x=>x.id===selectedPerson),lifeSum=life.reduce((s,x)=>s+x.km,0);
  $('personStats').innerHTML=stat('선택 연도 누적',r?km(r.total):'—')+stat('전체 기간 누적',life.length?km(lifeSum):'—')+stat('200km 달성',r?(confirmed?.achieved??0)+'회':'—',confirmed?'확정 달성률 '+pct(confirmed.rate):'확정 기록 없음')+stat('참가월 평균',r?km(r.average):'—',r?r.participated+'개월 참가':'');
