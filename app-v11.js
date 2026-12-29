@@ -223,13 +223,21 @@ function drawRecordCard(canvas,p,r,year){
  const paper='#faf5ed',ink='#262525',muted='#62564b',accent='#ac410c';
  ctx.fillStyle=paper;ctx.fillRect(0,0,1080,1350);
  ctx.fillStyle='#ed4a04';ctx.fillRect(0,0,1080,12);
- // Abstract lane lines only; this is not a GPS route or a third-party logo.
- ctx.globalAlpha=.30;ctx.strokeStyle='#d5a88a';ctx.lineWidth=5;
- for(let i=0;i<3;i++){
-  const x=i*45,y=i*42;ctx.beginPath();ctx.moveTo(1080,772+y);
-  ctx.bezierCurveTo(820-x,772+y,744-x,940+y,1080,1130+y);ctx.stroke();
+ // Small overhead stadium track: original stylized lane geometry, not a GPS route.
+ function trackPath(x,y,w,h){
+  const r=h/2;ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2,false);ctx.lineTo(x+r,y+h);
+  ctx.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5,false);ctx.closePath();
  }
- ctx.globalAlpha=1;
+ function trackMotif(){
+  const x=656,y=825,w=352,h=184;
+  ctx.save();ctx.globalAlpha=.70;trackPath(x,y,w,h);ctx.fillStyle='#c98f6e';ctx.fill();
+  ctx.strokeStyle='#fff8f0';ctx.lineWidth=2.5;
+  for(let inset=9;inset<=45;inset+=9){trackPath(x+inset,y+inset,w-2*inset,h-2*inset);ctx.stroke()}
+  trackPath(x+52,y+52,w-104,h-104);ctx.fillStyle='#f3e9dd';ctx.fill();
+  // A small finish line across the outer straight lanes.
+  ctx.beginPath();ctx.moveTo(x+w*.53,y+1);ctx.lineTo(x+w*.53,y+52);ctx.stroke();ctx.restore();
+ }
  cardText(ctx,'복사골 마라톤클럽',72,99,31,muted,'700',650);
  cardText(ctx,year+' SEASON',772,99,27,muted,'700',236);
  cardText(ctx,'200 CREW',72,205,82,ink,'800',936);
@@ -246,9 +254,19 @@ function drawRecordCard(canvas,p,r,year){
  cardText(ctx,amount,72,712,size,accent,'800',750);
  if(r.hasRecords)cardText(ctx,'km',72+width+16,708,54,accent,'700',150);
  ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,780);ctx.lineTo(1008,780);ctx.stroke();
- cardText(ctx,'200km 달성',72,877,40,muted,'700',750);
- cardText(ctx,r.confirmedParticipation>0?r.confirmedAchievements+'회':'—',72,1021,110,ink,'800',750);
- cardText(ctx,r.confirmedParticipation>0?'월말 확정 기록 기준':'확정 참가 기록 없음',72,1089,29,muted,'600',850);
+ trackMotif();
+ cardText(ctx,'200km 달성',72,852,40,muted,'700',550);
+ cardText(ctx,r.confirmedParticipation>0?r.confirmedAchievements+'회':'—',72,984,110,ink,'800',550);
+ cardText(ctx,r.confirmedParticipation>0?'월말 확정 기록 기준':'확정 참가 기록 없음',72,1048,29,muted,'600',550);
+ if(r.badges.length){
+  cardText(ctx,'챌린지 배지',72,1099,28,muted,'700',936);
+  const gap=12,n=r.badges.length,w=Math.min(225,(936-gap*(n-1))/n);
+  r.badges.forEach((b,i)=>{
+   const bx=72+i*(w+gap),fill=b.id==='active12'?'#dce8dc':'#f0decb';
+   rounded(ctx,bx,1114,w,52,13,fill);
+   cardText(ctx,b.name,bx+13,1149,27,'#493b30','700',w-26);
+  });
+ }
  ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,1195);ctx.lineTo(1008,1195);ctx.stroke();
  cardText(ctx,year+'년  ·  '+(r.asOf?r.asOf+' 기준':'자료 미등록'),72,1262,29,muted,'600',936);
 }
