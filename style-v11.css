@@ -176,3 +176,40 @@ label input,label select{font-size:16px;min-height:44px}
 .monthly-table thead th:nth-child(2),.annual-table thead th:nth-child(2){box-shadow:2px 0 3px #33415519,inset 0 -1px #cbd5e1}
 .scroll-tip{display:block;font-size:13px;color:var(--muted);margin:4px 0 8px}
 @media(max-width:740px){.monthly-scroll,.annual-scroll{max-height:clamp(220px,60vh,540px);max-height:clamp(220px,60dvh,540px)}}
+
+/* Fit all provisional monthly columns on a standard desktop-width panel; retain mobile horizontal scroll. */
+@media(min-width:1020px){
+ .monthly-table.provisional{width:100%;min-width:960px}
+ .monthly-table.provisional th,.monthly-table.provisional td{padding-left:6px;padding-right:6px}
+ .monthly-table.provisional .sort-head{white-space:nowrap}
+}
+
+/* Compact monthly cards and tap-friendly filters, independent of the dataset. */
+.month-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.month-filters,.month-layout{display:flex;flex-wrap:wrap;gap:5px}
+.filter-chip,.month-layout button,.pin-button{border:1px solid var(--rule);background:#f7f9fc;color:var(--ink);border-radius:9px;padding:7px 9px;min-height:40px;font-weight:700;font-size:14px;white-space:nowrap}
+.filter-chip span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.filter-chip[aria-pressed="true"],.month-layout button[aria-pressed="true"],.pin-button[aria-pressed="true"]{background:#225ba5;border-color:#225ba5;color:white}
+.filter-chip[aria-pressed="true"] span{color:#e4f1ff}
+.month-filter-info{margin:3px 0 8px}
+.card-sort{justify-content:flex-end;margin:8px 0}
+.monthly-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 15px}
+.month-card{background:#f8fafc;border:1px solid var(--rule);border-radius:12px;padding:13px;min-width:0}
+.month-card-head,.month-card-distance,.month-card-details,.near-head,.pin-head,.pin-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.month-card-head .member{margin-right:auto;white-space:normal;overflow-wrap:anywhere}
+.month-card-distance{margin:9px 0 4px}.month-card-distance strong{font-size:22px;color:var(--ink)}.month-card-distance span,.month-card-details{font-size:14px;color:var(--muted)}
+.row-progress{display:block;height:6px;background:#dce6f0;border-radius:8px;overflow:hidden;min-width:0;margin-top:5px}
+.row-progress>span{display:block;height:100%;background:#4b8ad1;border-radius:8px}
+.row-progress.hit>span{background:#259c60}.row-progress.near>span{background:#d59225}
+.month-card .row-progress,.pinned-month .row-progress{height:10px;margin:7px 0 9px}
+.pinned-month,.near-encourage{border:1px solid #d8e5f3;border-radius:12px;padding:12px 14px;background:#eff6ff;margin-bottom:13px}
+.pin-head strong{color:#173c60}.pin-head span,.pin-summary span{font-size:14px;color:var(--muted)}
+.pin-summary b{font-size:21px}
+.near-encourage{background:#fff9e9;border-color:#f0dcb0}
+.near-head strong{color:#8c510e}.near-head span{font-size:13px;font-weight:700;color:#865b25}
+.near-people{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.near-person{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #f0dbb6;border-radius:8px;padding:5px 8px;font-size:14px;flex-wrap:wrap}
+.near-person small{color:#87591c}
+.pin-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.pin-actions .hint{margin:0}
+.badge-board-icon svg{width:22px;height:22px;display:block}.recognition-chip svg{width:18px;height:18px;display:block;flex:none}
+@media(max-width:740px){.monthly-cards{grid-template-columns:1fr}.month-tools{align-items:stretch;gap:7px}.month-filters,.month-layout{width:100%}.month-layout button{flex:1}.filter-chip,.month-layout button,.pin-button{min-height:44px}.card-sort{justify-content:space-between}.near-person{max-width:100%}}

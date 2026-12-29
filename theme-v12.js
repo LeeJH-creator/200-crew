@@ -16,7 +16,6 @@
       button.setAttribute('aria-pressed',String(dark));
       button.setAttribute('aria-label',dark?'나이트 모드 끄기':'나이트 모드 켜기');
       button.title=dark?'밝은 화면으로 전환':'나이트 모드 켜기';
-      icon.textContent=dark?'☀':'☾';
       if(meta)meta.setAttribute('content',dark?'#171d27':'#173c60');
     }
     button.addEventListener('click',function(){dark=!dark;apply();try{localStorage.setItem(key,dark?'dark':'light')}catch(e){}});
