@@ -219,36 +219,38 @@ function rounded(ctx,x,y,w,h,r,fill,stroke){
 function drawRecordCard(canvas,p,r,year){
  canvas.width=1080;canvas.height=1350;
  const ctx=canvas.getContext('2d');if(!ctx)return;
- const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#1d1e1f');grad.addColorStop(1,'#303233');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
- ctx.fillStyle='#ed4a04';ctx.fillRect(0,0,1080,8);
- // Route-inspired line accents, kept restrained and drawn locally.
- ctx.globalAlpha=.10;ctx.strokeStyle='#ff8a00';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(790,0);ctx.bezierCurveTo(1030,210,730,310,1080,470);ctx.stroke();ctx.beginPath();ctx.moveTo(850,0);ctx.bezierCurveTo(1090,220,800,315,1080,415);ctx.stroke();ctx.globalAlpha=1;
- cardText(ctx,'200 CREW',72,103,52,'#ffb17b','800');
- cardText(ctx,'나의 러닝 기록 카드',72,166,34,'#e1ddd7','500');
- cardText(ctx,p.name,72,275,82,'#ffffff','800',936);
- cardText(ctx,year+'년  ·  '+(r.asOf??'자료 미등록')+' 기준',72,335,30,'#d4cec7','500');
- rounded(ctx,72,378,936,230,30,'#faf5ee');
- cardText(ctx,'연간 누적거리'+(r.provisional?' (잠정 포함)':''),111,438,36,'#5a5149','700');
- cardText(ctx,r.hasRecords?num(r.total)+' km':'—',111,552,100,'#a63d07','800',845);
- const metric=[
-  ['200km 달성',r.confirmedAchievements+'회','선택 연도 확정'],
-  ['최장 연속 달성',r.longest+'개월','전체 기간 확정'],
-  ['최고 월간거리',r.highest?num(r.highest.km)+' km':'—',r.highest?r.highest.month+' 확정':'확정 기록 없음'],
-  ['확정 참가월',r.confirmedParticipation+'개월','선택 연도 확정']
- ];
- for(let i=0;i<metric.length;i++){
-  const col=i%2,row=Math.floor(i/2),x=72+col*480,y=632+row*184,[label,value,caption]=metric[i];
-  rounded(ctx,x,y,456,164,22,'#2e3031','#545657');
-  cardText(ctx,label,x+27,y+47,29,'#e0dcd7','600',408);
-  cardText(ctx,value,x+27,y+106,54,'#ffffff','800',408);
-  cardText(ctx,caption,x+27,y+142,22,'#c4c0bb','500',408);
+ // Original editorial share card: two metrics, generous white space, abstract track motif.
+ const paper='#faf5ed',ink='#262525',muted='#62564b',accent='#ac410c';
+ ctx.fillStyle=paper;ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle='#ed4a04';ctx.fillRect(0,0,1080,12);
+ // Abstract lane lines only; this is not a GPS route or a third-party logo.
+ ctx.globalAlpha=.30;ctx.strokeStyle='#d5a88a';ctx.lineWidth=5;
+ for(let i=0;i<3;i++){
+  const x=i*45,y=i*42;ctx.beginPath();ctx.moveTo(1080,772+y);
+  ctx.bezierCurveTo(820-x,772+y,744-x,940+y,1080,1130+y);ctx.stroke();
  }
- cardText(ctx,'나의 챌린지 배지',72,1034,35,'#ffb17b','800');
- if(r.badges.length){
-  r.badges.forEach((b,i)=>{let x=72+(i%2)*480,y=1060+Math.floor(i/2)*67;rounded(ctx,x,y,456,57,18,b.id==='active12'?'#b6e7c9':'#f6d49b');ctx.beginPath();ctx.arc(x+32,y+28,8,0,Math.PI*2);ctx.fillStyle='#413226';ctx.fill();cardText(ctx,b.name,x+53,y+39,28,'#413226','800',384)});
- }else{cardText(ctx,'함께 달리는 매일이 기록입니다.',72,1117,32,'#ffffff','600',936)}
- ctx.strokeStyle='#575452';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,1230);ctx.lineTo(1008,1230);ctx.stroke();
- cardText(ctx,'복사골마라톤클럽  ·  나의 기록, 나의 페이스',72,1280,25,'#d4cec7','500',936);
+ ctx.globalAlpha=1;
+ cardText(ctx,'복사골 마라톤클럽',72,99,31,muted,'700',650);
+ cardText(ctx,year+' SEASON',772,99,27,muted,'700',236);
+ cardText(ctx,'200 CREW',72,205,82,ink,'800',936);
+ cardText(ctx,p.name,72,345,69,ink,'800',936);
+ ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,395);ctx.lineTo(1008,395);ctx.stroke();
+ cardText(ctx,'연간 누적거리',72,487,39,muted,'700',936);
+ if(r.provisional)cardText(ctx,'잠정 포함',72,535,27,muted,'600',936);
+ const amount=r.hasRecords?num(r.total):'—';
+ const ff='"Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+ let size=155;ctx.font='800 '+size+'px '+ff;
+ if(ctx.measureText(amount).width>750)size=Math.max(80,Math.floor(size*750/ctx.measureText(amount).width));
+ ctx.font='800 '+size+'px '+ff;
+ const width=Math.min(750,ctx.measureText(amount).width);
+ cardText(ctx,amount,72,712,size,accent,'800',750);
+ if(r.hasRecords)cardText(ctx,'km',72+width+16,708,54,accent,'700',150);
+ ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,780);ctx.lineTo(1008,780);ctx.stroke();
+ cardText(ctx,'200km 달성',72,877,40,muted,'700',750);
+ cardText(ctx,r.confirmedParticipation>0?r.confirmedAchievements+'회':'—',72,1021,110,ink,'800',750);
+ cardText(ctx,r.confirmedParticipation>0?'월말 확정 기록 기준':'확정 참가 기록 없음',72,1089,29,muted,'600',850);
+ ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,1195);ctx.lineTo(1008,1195);ctx.stroke();
+ cardText(ctx,year+'년  ·  '+(r.asOf?r.asOf+' 기준':'자료 미등록'),72,1262,29,muted,'600',936);
 }
 function personalRecognition(p){
  const section=$('personalRecognition'),canvas=$('recordCanvas');if(!section||!canvas)return;
