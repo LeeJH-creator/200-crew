@@ -10,3 +10,63 @@
 /* Recognition dashboard and locally generated shareable record card */
 .badge-explainer{margin-top:0;margin-bottom:10px}.badge-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.badge-board-item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:7px;padding:12px;border:1px solid #dce8f2;border-radius:12px;background:#f8fbff}.badge-board-icon{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#e9f4fd;color:#225b95;font-size:20px;font-weight:800}.badge-board-item strong{font-size:14px;display:block;color:#183c60}.badge-board-item small{display:block;color:#64748b;font-size:11px}.badge-board-item b{color:#205985;font-size:18px}.badge-board-names{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}.badge-board-names .member{border:1px solid #dbeafe;background:white;border-radius:16px;padding:4px 8px;font-size:12px;white-space:nowrap}.badge-board-item.streak6 .badge-board-icon{background:#fef1d7;color:#a15e10}.badge-board-item.streak12 .badge-board-icon{background:#fbe7b5;color:#93620b}.badge-board-item.active12 .badge-board-icon{background:#e0f6e8;color:#167045}.personal-recognition{border:1px solid #dce8f2;background:#f5f9fd;border-radius:14px;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:16px;align-items:center;margin-bottom:19px}.recognition-details h3{color:#173e65;font-size:17px;margin:7px 0 12px}.personal-badges{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.recognition-chip{display:inline-flex;align-items:center;gap:5px;background:#e7f2ff;border:1px solid #cbdff4;border-radius:20px;padding:7px 11px;color:#245b87;font-size:12px;font-weight:750}.recognition-chip.streak6,.recognition-chip.streak12{background:#fff1d5;border-color:#f2d798;color:#925b14}.recognition-chip.active12{background:#e2f6e7;border-color:#b9e5c8;color:#176647}.record-canvas{display:block;width:100%;height:auto;max-width:320px;border-radius:13px;box-shadow:0 5px 16px #14375421;margin:auto}.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.card-actions button:disabled{opacity:.5;cursor:default}.card-actions button{min-height:44px;margin:0}#cardMessage{min-height:1em}
 @media(max-width:640px){.badge-board{grid-template-columns:1fr}.personal-recognition{grid-template-columns:1fr;padding:12px}.record-canvas{max-width:100%}.card-actions button{flex:1}.recognition-details h3{font-size:16px}.badge-board-item{padding:9px}.badge-board-names .member{font-size:11px}}
+
+/* Larger, higher-contrast type and comfortable touch targets for all ages. */
+:root{--muted:#4b596d}
+body{font-size:16px;line-height:1.6}
+header h1{font-size:29px;letter-spacing:-.5px}
+header p,.sectionhead p,.hint,footer,label{font-size:14px}
+.tab{font-size:16px;min-height:46px}
+.year-buttons,.month-buttons{gap:6px}
+.year-buttons button,.month-buttons button{font-size:15px;min-height:42px;padding:7px 12px}
+.sectionhead h2{font-size:22px}
+h3,.achievement-intro strong{font-size:18px}
+.stat span{font-size:14px;font-weight:600}
+.stat b{font-size:clamp(23px,3.1vw,30px)}
+.stat small{font-size:13px}
+table{font-size:16px}
+th{font-size:14px}
+th,td{padding:12px 12px}
+.status{font-size:14px;padding:4px 8px}
+.status.wait{color:#475569}
+.member{font-size:inherit}
+.achievement-intro span{font-size:15px}
+.achievement-table td,.achievement-table th{font-size:15px;padding:12px 8px}
+.achievement-names .member,.badge-board-names .member{font-size:15px;padding:6px 10px;min-height:36px}
+.badge-board-item strong{font-size:16px}
+.badge-board-item small{font-size:14px;color:var(--muted)}
+.badge-board-item b{font-size:21px}
+.recognition-details h3{font-size:19px}
+.recognition-chip{font-size:15px}
+.chart{grid-template-columns:repeat(12,minmax(50px,1fr))}
+.bar-col,.bar-col b{font-size:13px}
+#personal .scroll table{min-width:540px}
+label input,label select{font-size:16px;min-height:44px}
+.admin-link{font-size:14px;min-height:44px}
+@media(max-width:740px){
+  header h1{font-size:25px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr}
+  .tab{font-size:16px;min-height:48px;padding:10px 6px}
+  .year-buttons button,.month-buttons button{font-size:15px;min-width:44px;min-height:44px;padding:6px 9px}
+  .sectionhead h2{font-size:21px}
+  .sectionhead p,header p,.hint,footer,label,.search{font-size:14px}
+  .subhead{flex-wrap:wrap;align-items:center}
+  .search input{width:138px}
+  .panel table th,.panel table td{padding:11px 10px}
+  .panel table:not(.achievement-table){min-width:800px}
+  #personal .scroll table{min-width:540px}
+  .chart{grid-template-columns:repeat(12,56px)}
+  .bar-col,.bar-col b{font-size:13px}
+  .stat b{font-size:25px}
+  .achievement-table th:nth-child(1){width:21%}
+  .achievement-table th:nth-child(2){width:17%}
+  .achievement-table th:nth-child(3){width:13%}
+  .panel .achievement-table td,.panel .achievement-table th{font-size:14px;padding:10px 4px;overflow-wrap:anywhere}
+  .achievement-names{gap:4px}
+  .achievement-names .member,.badge-board-names .member{font-size:14px;padding:6px 8px;min-height:36px}
+  .recognition-details h3{font-size:18px}
+  .controls{max-width:100%;gap:8px}
+  .controls select{max-width:100%}
+  .controls label{max-width:100%;min-width:0}
+  .controls label select{min-width:0}
+}
