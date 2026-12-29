@@ -216,3 +216,31 @@ label input,label select{font-size:16px;min-height:44px}
 
 /* Give wider comparison columns priority, while keeping valid sticky offsets. */
 .monthly-table th:nth-child(2),.monthly-table td:nth-child(2),.annual-table th:nth-child(2),.annual-table td:nth-child(2){max-width:var(--member-width);padding-left:8px;padding-right:6px}
+
+/* Season recap and readable month-by-member consistency grid. */
+.season-banner{display:grid;gap:10px;background:linear-gradient(115deg,#e7f3ff,#f0fbf5);border:1px solid #c5dfef;border-radius:14px;padding:15px 16px;margin:10px 0 15px;color:#224064}
+.season-intro{display:flex;align-items:center;gap:10px}.season-intro strong{display:block;font-size:19px;color:#173c60}.season-intro span{display:block;font-size:13px;color:#4b596d;font-weight:600}
+.season-globe{width:45px;height:45px;border-radius:50%;background:#fff;color:#277aa4;display:grid;place-items:center;flex:none}.season-globe svg{width:30px;height:30px}
+.season-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.season-metrics>div{background:#ffffffbb;border-radius:10px;padding:10px 12px}.season-metrics small{display:block;font-size:13px;color:#4b596d}.season-metrics b{font-size:clamp(20px,3.5vw,29px);font-weight:850;color:#17456b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.season-banner p{font-size:13px;margin:0;color:#4a6273;line-height:1.5}
+.heatmap-panel{margin:20px 0 17px;padding:14px;border:1px solid var(--rule);border-radius:12px;background:#f7fafc}
+.heatmap-heading h3{margin:0 0 3px;color:#173c60}.heatmap-heading p{font-size:13px;color:var(--muted);margin:0 0 8px}
+.heatmap-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;font-size:13px;color:var(--muted)}.heatmap-legend>span{display:inline-flex;align-items:center;gap:5px}
+.heatmap-scroll{max-height:clamp(260px,55vh,500px);max-height:clamp(260px,55dvh,500px);overflow:auto;isolation:isolate;background:white}
+.heatmap-table{width:100%;min-width:340px;table-layout:fixed;border-spacing:0;border-collapse:separate;--heat-name:84px}
+.heatmap-table th,.heatmap-table td{padding:5px 3px!important;text-align:center!important;vertical-align:middle;font-size:13px;border-bottom:1px solid var(--rule)}
+.heatmap-table th{background:#eaf0f6;position:sticky;top:0;z-index:3}
+.heatmap-table th:first-child,.heatmap-table td:first-child:not([colspan]){position:sticky;left:0;width:var(--heat-name);min-width:var(--heat-name);max-width:var(--heat-name);text-align:left!important;padding-left:8px!important;z-index:2;background:white}
+.heatmap-table th:first-child{z-index:4;background:#eaf0f6}
+.heatmap-table tbody tr:nth-child(even) td:first-child:not([colspan]){background:#f8fafc}
+.heatmap-table tbody tr:hover td:first-child:not([colspan]){background:#eff6ff}
+.heatmap-table .member{font-size:14px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.heat-cell{position:relative;display:inline-block;width:100%;max-width:26px;height:24px;border-radius:4px;border:1px solid transparent;vertical-align:middle;padding:0;box-sizing:border-box}
+.heatmap-legend .heat-cell{width:15px;height:15px;max-width:none;flex:none}
+.heat-cell.hit{background:#26874e;border-color:#216e40}.heat-cell.hit::after{content:"";position:absolute;width:28%;height:49%;border:solid #fff;border-width:0 2px 2px 0;left:36%;top:19%;transform:rotate(45deg)}
+.heat-cell.miss{background:#bfcbd5;border-color:#a2b2c0}.heat-cell.miss::after{content:"";position:absolute;left:24%;right:24%;top:47%;height:2px;background:#5b6c7b}
+.heat-cell.pending{background:repeating-linear-gradient(135deg,#f7cf76 0,#f7cf76 4px,#fff1cd 4px,#fff1cd 7px);border-color:#c69235}
+.heat-cell.absent{background:transparent;border:1px dashed #78899b}
+.heat-cell.undated{background:#f1f5f9;border:1px solid #e0e6ee}.heat-cell.undated::after{content:"";position:absolute;left:45%;top:45%;width:10%;height:10%;border-radius:50%;background:#a6b2bf}
+.heatmap-detail{margin:8px 0;min-height:22px}
+@media(max-width:740px){.season-banner{padding:12px;gap:8px}.season-metrics>div{padding:8px}.season-metrics b{font-size:20px}.season-intro strong{font-size:17px}.heatmap-panel{padding:9px}.heatmap-table{--heat-name:72px;min-width:332px}.heatmap-table th,.heatmap-table td{font-size:12px;padding:5px 1px!important}.heatmap-table th:first-child,.heatmap-table td:first-child:not([colspan]){padding-left:5px!important}.heat-cell{max-width:20px;height:22px}}

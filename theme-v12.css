@@ -83,3 +83,23 @@ html[data-theme="dark"]{color-scheme:dark;--ink:#edf2f7;--muted:#b9c4d2;--bg:#0e
 [data-theme="dark"] .pinned-month{background:#243750;border-color:#486489}[data-theme="dark"] .pin-head strong{color:#b7d4ff}
 [data-theme="dark"] .near-encourage{background:#382d1c;border-color:#6d5632}[data-theme="dark"] .near-head strong,[data-theme="dark"] .near-head span,[data-theme="dark"] .near-person small{color:#ffda91}
 [data-theme="dark"] .near-person{background:#29251e;border-color:#6d5632}
+
+[data-theme="dark"] .season-banner{background:linear-gradient(115deg,#23394f,#1c3831);border-color:#456575;color:#d7e8f7}
+[data-theme="dark"] .season-globe{background:#263f56;color:#a9d7ef}
+[data-theme="dark"] .season-intro strong,[data-theme="dark"] .season-metrics b{color:#d1e8ff}
+[data-theme="dark"] .season-intro span,[data-theme="dark"] .season-metrics small,[data-theme="dark"] .season-banner p{color:#c0d4df}
+[data-theme="dark"] .season-metrics>div{background:#182a38}
+[data-theme="dark"] .heatmap-panel{background:#202a37;border-color:var(--rule)}
+[data-theme="dark"] .heatmap-heading h3{color:#b7d4ff}
+[data-theme="dark"] .heatmap-scroll{background:#171d27}
+[data-theme="dark"] .heatmap-table th,[data-theme="dark"] .heatmap-table th:first-child{background:#313e50;color:#edf2f7}
+[data-theme="dark"] .heatmap-table td:first-child:not([colspan]){background:#171d27}
+[data-theme="dark"] .heatmap-table tbody tr:nth-child(even) td:first-child:not([colspan]){background:#1d2634}
+[data-theme="dark"] .heatmap-table tbody tr:hover td:first-child:not([colspan]){background:#273950}
+[data-theme="dark"] .heat-cell.hit{background:#298f51;border-color:#70ca8c}
+[data-theme="dark"] .heat-cell.miss{background:#586a7a;border-color:#8294a3}
+[data-theme="dark"] .heat-cell.miss::after{background:#d3dce5}
+[data-theme="dark"] .heat-cell.pending{background:repeating-linear-gradient(135deg,#bd8734 0,#bd8734 4px,#76582d 4px,#76582d 7px);border-color:#efbf66}
+[data-theme="dark"] .heat-cell.absent{border-color:#a4adbc}
+[data-theme="dark"] .heat-cell.undated{background:#28313e;border-color:#3a4658}
+[data-theme="dark"] .heat-cell.undated::after{background:#6c7d91}
