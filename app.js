@@ -15,6 +15,7 @@ function years(){return [...new Set(data.months.map(m=>m.month.slice(0,4)))].sor
 function updateSelectors(){
  let ys=years(); if(!ys.length)ys=[selectedYear];
  populateSelect($('yearSelect'),ys.map(y=>[y,y+'년']),selectedYear);
+ populateSelect($('achievementYear'),ys.map(y=>[y,y+'년']),selectedYear);
  populateSelect($('personalYear'),ys.map(y=>[y,y+'년']),selectedYear);
  let persons=Crew.members(data);if(!persons.some(x=>x.id===selectedPerson))selectedPerson=persons[0]?.id;
  populateSelect($('personSelect'),persons.map(x=>[x.id,x.name]),selectedPerson);
@@ -42,6 +43,14 @@ function annualView(){
  $('annualHead').innerHTML='<tr><th>순위</th><th>회원</th><th>누적 km</th><th>참가</th><th>달성</th><th>달성률</th><th>평균 km</th>'+months.map(m=>'<th>'+Number(m.slice(5))+'월</th>').join('')+'</tr>';
  $('annualRows').innerHTML=a.rows.length?a.rows.map((r,i)=>'<tr><td class="rank '+(i<3?'top':'')+'">'+(i+1)+'</td><td>'+nameButton(r)+'</td><td><strong>'+num(r.total)+'</strong></td><td>'+r.participated+'회</td><td>'+r.achieved+'회</td><td>'+pct(r.rate)+'</td><td>'+num(r.average)+'</td>'+months.map(m=>'<td class="'+(r.monthly[m]>=200?'positive':'')+'">'+num(r.monthly[m])+'</td>').join('')+'</tr>').join(''):blank(19,'해당 연도의 자료가 없습니다.');
 }
+function achievementView(){
+ const a=Crew.achievementSummary(data,selectedYear);
+ $('achievementInfo').textContent=selectedYear+'년 · 월말 확정 '+a.completed+'개월 기준';
+ $('achievementStats').innerHTML=stat('200km 달성 회원',a.achievers+'명','1회 이상 달성')+stat('전체 달성',a.achievements+'회','월별 달성 합산')+stat('매월 달성',a.completed?a.perfect+'명':'—',a.completed?a.completed+'개월 모두 달성':'확정 월 없음')+stat('달성 경험률',a.participants?pct(a.achievers/a.participants):'—',a.participants+'명 중');
+ $('achievementRows').innerHTML=a.tiers.length?a.tiers.map((t,i)=>'<tr class="'+(t.count===a.completed?'perfect-tier':'')+'"><td><span class="achievement-count">'+(t.count===a.completed?'🏆 ':i===0?'🥇 ':'')+t.count+'회</span></td><td><strong>'+Math.round(t.rate*100)+'%</strong></td><td>'+t.members.length+'명</td><td><div class="achievement-names">'+t.members.map(nameButton).join('')+'</div></td></tr>').join(''):blank(4,'아직 확정된 달성 기록이 없습니다.');
+ $('achievementFoot').innerHTML='<tr><th colspan="2">합계</th><th>'+a.achievers+'명</th><td>총 '+a.achievements+'회 달성</td></tr>';
+ $('achievementHint').textContent='달성률 = 달성 횟수 ÷ '+a.completed+'개 월말 확정 월. 200km 미만 회원명은 표시하지 않으며, 진행 중이거나 미등록된 월은 제외합니다.';
+}
 function personalView(){
  let a=Crew.annual(data,selectedYear), r=a.rows.find(x=>x.id===selectedPerson), p=Crew.members(data).find(x=>x.id===selectedPerson);
  $('personalName').textContent=p?p.name+' 개인 기록':'개인별 누적 기록';
@@ -52,12 +61,13 @@ function personalView(){
  $('personChart').innerHTML=months.map(m=>{let d=r?.monthly[m];return '<div class="bar-col"><b>'+(d===undefined?'—':num(d))+'</b><div class="bar-track"><span class="goal-line" style="bottom:'+line+'%"></span><div class="bar '+(d>=200?'hit':'')+'" style="height:'+((d||0)/max*100)+'%"></div></div><span>'+Number(m.slice(5))+'월</span></div>'}).join('');
  $('personRows').innerHTML=months.map(m=>{let d=r?.monthly[m],src=data.months.find(x=>x.month===m);if(d!==undefined)cumul+=d;return '<tr><td>'+Number(m.slice(5))+'월</td><td>'+km(d)+'</td><td>'+(d===undefined?'—':km(cumul))+'</td><td>'+(d===undefined?'—':d>=200?'달성':'미달성')+'</td><td>'+esc(src?src.asOf+(src.final?'':' (진행 중)'):'—')+'</td></tr>'}).join('');
 }
-function refresh(){updateSelectors();monthlyView();annualView();personalView()}
+function refresh(){updateSelectors();monthlyView();annualView();achievementView();personalView()}
 function show(view){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==view);document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.view===view);t.setAttribute('aria-selected',String(t.dataset.view===view));});}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.view)show(b.dataset.view);if(b.dataset.month){selectedMonth=b.dataset.month;selectedYear=selectedMonth.slice(0,4);refresh()}if(b.dataset.year){let ms=data.months.filter(x=>x.month.startsWith(b.dataset.year+'-')).map(x=>x.month).sort();selectedMonth=ms.at(-1)||b.dataset.year+'-01';selectedYear=b.dataset.year;refresh()}if(b.dataset.member){selectedPerson=b.dataset.member;refresh();show('personal')}});
 $('query').addEventListener('input',monthlyView);
 $('monthSelect').addEventListener('change',e=>{selectedMonth=e.target.value;selectedYear=selectedMonth.slice(0,4);refresh()});
 $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
+$('achievementYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;personalView()});
 refresh();
