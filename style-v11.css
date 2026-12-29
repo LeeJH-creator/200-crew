@@ -168,3 +168,11 @@ label input,label select{font-size:16px;min-height:44px}
 .weekly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}.weekly-grid .stat{min-width:0;padding:13px;background:#fff;border-color:#d7e9e1}.weekly-grid .stat b{font-size:20px;color:#174e3f}.weekly-grid .stat small{white-space:normal;overflow-wrap:anywhere}
 .weekly-caption{font-size:14px;line-height:1.5;color:#526e64;margin:12px 0 0}
 @media(max-width:540px){.weekly-growth{padding:14px}.weekly-grid{grid-template-columns:1fr;gap:7px}.weekly-grid .stat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}.weekly-grid .stat small{grid-column:1/-1}.weekly-goal strong{font-size:17px}.weekly-title h3{font-size:18px}}
+
+/* Freeze the header row inside the vertically and horizontally scrollable rank tables. */
+.monthly-scroll,.annual-scroll{max-height:clamp(240px,65vh,640px);max-height:clamp(240px,65dvh,640px);overflow:auto}
+.monthly-table thead th,.annual-table thead th{position:sticky;top:0;z-index:3;background:#f2f5f9;box-shadow:inset 0 -1px #cbd5e1}
+.monthly-table thead th:nth-child(-n+2),.annual-table thead th:nth-child(-n+2){z-index:4;background:#e5eaf1}
+.monthly-table thead th:nth-child(2),.annual-table thead th:nth-child(2){box-shadow:2px 0 3px #33415519,inset 0 -1px #cbd5e1}
+.scroll-tip{display:block;font-size:13px;color:var(--muted);margin:4px 0 8px}
+@media(max-width:740px){.monthly-scroll,.annual-scroll{max-height:clamp(220px,60vh,540px);max-height:clamp(220px,60dvh,540px)}}
