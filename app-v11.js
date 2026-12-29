@@ -151,7 +151,7 @@ function monthlyView(){
  if(!x){$('monthInfo').textContent=selectedMonth+' · 등록된 자료 없음';$('monthTiming').textContent='';$('monthStats').innerHTML='';$('monthRows').innerHTML=blank(cols.length,'아직 자료가 등록되지 않았습니다.');if($('monthlyCards'))$('monthlyCards').innerHTML='<p class="hint">아직 자료가 등록되지 않았습니다.</p>';if($('monthFilterInfo'))$('monthFilterInfo').textContent='';return}
  $('monthInfo').textContent=x.month+' · '+x.m.asOf+(x.timing.hasTime?' '+x.m.asOfTime+' KST':'')+' 기준 · '+(x.m.final?'월말 확정':'진행 중 (월말 미확정)');
  const t=x.timing;
- $('monthTiming').textContent=x.m.final?'월말 확정 기록 · 전월 확정 실적과 비교.':(t.hasTime?'경과 '+t.elapsed.toFixed(2)+'일 / '+t.total+'일 · 남은 기간 '+t.remaining.toFixed(2)+'일 (집계 시각 기준).':'기준일 포함 '+t.day+'/'+t.total+'일로 보수적으로 계산 · 당일 오전 집계는 하루가 아직 끝나지 않았습니다. 남은 기간은 기준일 다음 날부터 '+t.remaining+'일.')+' 월말 예상 = 현재 일평균 × 전체 월 일수. 현재−전월·예상−전월·예상 향상률은 전월 확정 실적 대비입니다.';
+ $('monthTiming').textContent=x.m.final?'월말 확정 기록 · 전월 확정 실적과 비교.':(t.hasTime?'경과 '+t.elapsed.toFixed(2)+'일 / '+t.total+'일 · 남은 기간 '+t.remaining.toFixed(2)+'일 (집계 시각 기준).':'기준일 포함 '+t.day+'/'+t.total+'일로 보수적으로 계산 · 당일 오전 집계는 하루가 아직 끝나지 않았습니다. 남은 기간은 기준일 다음 날부터 '+t.remaining+'일.')+' 월말 예상: 현재 일평균 × 전체 월 일수. 현재·예상 전월 차이 및 예상 향상률: 전월 확정 실적 대비.';
  $('monthStats').innerHTML=stat('참가자',x.rows.length+'명','등록된 순위표 인원')+stat('200km 달성',x.achieved+'명',x.rows.length?'달성률 '+pct(x.achieved/x.rows.length):'—')+stat(provisional?'월말 예상 달성':'월말 달성',x.projected+'명',provisional?'현재 페이스 유지 가정':'최종')+stat('평균 거리',km(x.average),'전체 '+km(x.total));
  const q=$('query').value.trim().toLowerCase(),rows=Crew.sortedRows(x.rows.filter(r=>r.name.toLowerCase().includes(q)&&activeFilter(r)),st.key,st.dir,(r,k)=>k==='achieved'?Number(r.achieved):r[k]);
  if($('monthFilterInfo'))$('monthFilterInfo').textContent=rows.length+'명 표시 · 전체 '+x.rows.length+'명';renderMonthlyCards(rows,provisional);
@@ -219,16 +219,17 @@ function rounded(ctx,x,y,w,h,r,fill,stroke){
 function drawRecordCard(canvas,p,r,year){
  canvas.width=1080;canvas.height=1350;
  const ctx=canvas.getContext('2d');if(!ctx)return;
- const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#10273f');grad.addColorStop(1,'#184e76');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
- // Route-inspired line and track accents are drawn locally, not fetched from any service.
- ctx.globalAlpha=.16;ctx.strokeStyle='#8be7dd';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(790,0);ctx.bezierCurveTo(1030,210,730,310,1080,470);ctx.stroke();ctx.beginPath();ctx.moveTo(850,0);ctx.bezierCurveTo(1090,220,800,315,1080,415);ctx.stroke();ctx.globalAlpha=1;
- cardText(ctx,'200 CREW',72,103,52,'#9ce5d8','800');
- cardText(ctx,'나의 러닝 기록 카드',72,175,34,'#d3edfa','500');
- cardText(ctx,p.name,72,290,82,'#ffffff','800',936);
- cardText(ctx,year+'년  ·  '+(r.asOf??'자료 미등록')+' 기준',72,352,30,'#cde8f7','500');
- rounded(ctx,72,398,936,245,35,'#e9f5ff');
- cardText(ctx,'연간 누적거리'+(r.provisional?' (잠정 포함)':''),111,462,36,'#284b66','700');
- cardText(ctx,r.hasRecords?num(r.total)+' km':'—',111,583,100,'#10314a','800',845);
+ const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#1d1e1f');grad.addColorStop(1,'#303233');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle='#ed4a04';ctx.fillRect(0,0,1080,8);
+ // Route-inspired line accents, kept restrained and drawn locally.
+ ctx.globalAlpha=.10;ctx.strokeStyle='#ff8a00';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(790,0);ctx.bezierCurveTo(1030,210,730,310,1080,470);ctx.stroke();ctx.beginPath();ctx.moveTo(850,0);ctx.bezierCurveTo(1090,220,800,315,1080,415);ctx.stroke();ctx.globalAlpha=1;
+ cardText(ctx,'200 CREW',72,103,52,'#ffb17b','800');
+ cardText(ctx,'나의 러닝 기록 카드',72,166,34,'#e1ddd7','500');
+ cardText(ctx,p.name,72,275,82,'#ffffff','800',936);
+ cardText(ctx,year+'년  ·  '+(r.asOf??'자료 미등록')+' 기준',72,335,30,'#d4cec7','500');
+ rounded(ctx,72,378,936,230,30,'#faf5ee');
+ cardText(ctx,'연간 누적거리'+(r.provisional?' (잠정 포함)':''),111,438,36,'#5a5149','700');
+ cardText(ctx,r.hasRecords?num(r.total)+' km':'—',111,552,100,'#a63d07','800',845);
  const metric=[
   ['200km 달성',r.confirmedAchievements+'회','선택 연도 확정'],
   ['최장 연속 달성',r.longest+'개월','전체 기간 확정'],
@@ -236,17 +237,18 @@ function drawRecordCard(canvas,p,r,year){
   ['확정 참가월',r.confirmedParticipation+'개월','선택 연도 확정']
  ];
  for(let i=0;i<metric.length;i++){
-  const col=i%2,row=Math.floor(i/2),x=72+col*480,y=669+row*199,[label,value,caption]=metric[i];
-  rounded(ctx,x,y,456,179,24,'#244960','#44718d');
-  cardText(ctx,label,x+27,y+50,29,'#cae2ed','600',408);
-  cardText(ctx,value,x+27,y+113,54,'#ffffff','800',408);
-  cardText(ctx,caption,x+27,y+150,22,'#a9c8d8','500',408);
+  const col=i%2,row=Math.floor(i/2),x=72+col*480,y=632+row*184,[label,value,caption]=metric[i];
+  rounded(ctx,x,y,456,164,22,'#2e3031','#545657');
+  cardText(ctx,label,x+27,y+47,29,'#e0dcd7','600',408);
+  cardText(ctx,value,x+27,y+106,54,'#ffffff','800',408);
+  cardText(ctx,caption,x+27,y+142,22,'#c4c0bb','500',408);
  }
- cardText(ctx,'나의 챌린지 배지',72,1105,35,'#9ce5d8','800');
+ cardText(ctx,'나의 챌린지 배지',72,1034,35,'#ffb17b','800');
  if(r.badges.length){
-  r.badges.forEach((b,i)=>{let x=72+(i%2)*480,y=1132+Math.floor(i/2)*68;rounded(ctx,x,y,456,57,18,b.id==='active12'?'#a8e8d1':'#f7d391');ctx.beginPath();ctx.arc(x+32,y+28,8,0,Math.PI*2);ctx.fillStyle='#173c47';ctx.fill();cardText(ctx,b.name,x+53,y+39,28,'#173c47','800',384)});
- }else{cardText(ctx,'함께 달리는 매일이 기록입니다.',72,1184,32,'#ffffff','600',936)}
- cardText(ctx,'복사골마라톤클럽  ·  나의 기록, 나의 페이스',72,1305,25,'#c6dff0','500',936);
+  r.badges.forEach((b,i)=>{let x=72+(i%2)*480,y=1060+Math.floor(i/2)*67;rounded(ctx,x,y,456,57,18,b.id==='active12'?'#b6e7c9':'#f6d49b');ctx.beginPath();ctx.arc(x+32,y+28,8,0,Math.PI*2);ctx.fillStyle='#413226';ctx.fill();cardText(ctx,b.name,x+53,y+39,28,'#413226','800',384)});
+ }else{cardText(ctx,'함께 달리는 매일이 기록입니다.',72,1117,32,'#ffffff','600',936)}
+ ctx.strokeStyle='#575452';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,1230);ctx.lineTo(1008,1230);ctx.stroke();
+ cardText(ctx,'복사골마라톤클럽  ·  나의 기록, 나의 페이스',72,1280,25,'#d4cec7','500',936);
 }
 function personalRecognition(p){
  const section=$('personalRecognition'),canvas=$('recordCanvas');if(!section||!canvas)return;

@@ -26,7 +26,7 @@ html:not([data-theme="dark"]) .month-timing{background:#f4f4f1;color:#515355}
 html:not([data-theme="dark"]) select,html:not([data-theme="dark"]) input,html:not([data-theme="dark"]) textarea{background:#fff;color:var(--ink);border-color:#cecfcf}
 html:not([data-theme="dark"]) .stat{background:#fafaf8;border-color:#dededb}
 html:not([data-theme="dark"]) .stat b{color:#292b2c}
-html:not([data-theme="dark"]) .stats>.stat:first-child{border-top:2px solid #e87525}
+html:not([data-theme="dark"]) .stats>.stat:first-child{border-top:1px solid #e87525}
 html:not([data-theme="dark"]) .filter-chip,html:not([data-theme="dark"]) .month-layout button,html:not([data-theme="dark"]) .pin-button{background:#f7f7f5;color:#454749;border-color:#d8d9d7}
 html:not([data-theme="dark"]) .filter-chip[aria-pressed="true"],html:not([data-theme="dark"]) .month-layout button[aria-pressed="true"],html:not([data-theme="dark"]) .pin-button[aria-pressed="true"]{background:#b64408;border-color:#b64408;color:white}
 html:not([data-theme="dark"]) .filter-chip[aria-pressed="true"] span{color:#fff1e5}
@@ -78,7 +78,7 @@ html[data-theme="dark"] .month-timing{background:#2c2d2d;color:#cccac6}
 html[data-theme="dark"] select,html[data-theme="dark"] input,html[data-theme="dark"] textarea{background:#202121;color:var(--ink);border-color:#525455}
 html[data-theme="dark"] .stat{background:#272929;border-color:#444646}
 html[data-theme="dark"] .stat b{color:#f1f1ef}
-html[data-theme="dark"] .stats>.stat:first-child{border-top:2px solid #ed701f}
+html[data-theme="dark"] .stats>.stat:first-child{border-top:1px solid #ed701f}
 html[data-theme="dark"] .filter-chip,html[data-theme="dark"] .month-layout button,html[data-theme="dark"] .pin-button{background:#292a2b;color:#e6e5e2;border-color:#555656}
 html[data-theme="dark"] .filter-chip[aria-pressed="true"],html[data-theme="dark"] .month-layout button[aria-pressed="true"],html[data-theme="dark"] .pin-button[aria-pressed="true"]{background:#753e1e;color:#ffe0c7;border-color:#a46135}
 html[data-theme="dark"] .filter-chip[aria-pressed="true"] span{color:#ffe0c7}
@@ -117,3 +117,8 @@ html[data-theme="dark"] .badge-board-item.active12 .badge-board-icon,html[data-t
 html[data-theme="dark"] .primary{background:#9e4519;color:#fff}
 html[data-theme="dark"] .ghost,html[data-theme="dark"] .admin-link{background:#303233;border-color:#525455;color:#e0dfdc}
 html[data-theme="dark"] .row-progress:not(.hit):not(.near)>span,html[data-theme="dark"] .bar:not(.hit){background:#b5b8b7}
+
+/* Small legibility refinements requested after desktop and mobile review. */
+.month-timing{word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+html:not([data-theme="dark"]) .negative{color:#963d1b;font-weight:650}
+html[data-theme="dark"] .negative{color:#ffb39a;font-weight:650}
