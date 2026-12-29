@@ -1,9 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 // Upgrade old cached entry pages without changing the member-link fragment.
-if(!$('monthTiming')){
+if(!$('achievementCards')){
  const u=new URL(location.href);
- if(u.searchParams.get('v')!=='7'){u.searchParams.set('v','7');location.replace(u.href)}
+ if(u.searchParams.get('v')!=='8'){u.searchParams.set('v','8');location.replace(u.href)}
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:1});
