@@ -1,9 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 // Upgrade old cached entry pages without changing the member-link fragment.
-if(!$('weeklyGrowth')){
+if(!$('weeklyGrowth')||!document.querySelector('script[src$="unlock-v11.js"]')){
  const u=new URL(location.href);
- if(u.searchParams.get('v')!=='10'){u.searchParams.set('v','10');location.replace(u.href)}
+ if(u.searchParams.get('v')!=='11'){u.searchParams.set('v','11');location.replace(u.href)}
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:1});
@@ -216,11 +216,13 @@ function personalWeekly(p){
  let progress='<div class="weekly-goal"><span>'+Number(x.month.month.slice(5))+'월 200km 목표 · '+(x.month.final?'확정':'잠정')+'</span><strong>'+km(x.monthKm)+' / 200 km</strong></div><div class="weekly-progress" role="progressbar" aria-label="월 200km 목표" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,goalPercent)+'"><span style="width:'+Math.min(100,goalPercent)+'%"></span></div><div class="weekly-goal-end"><b>'+goalPercent+'%</b><span>'+ (remaining===0?'목표 달성!':km(remaining)+' 남았어요')+'</span></div>';
  if(!x.latest){box.innerHTML=head+progress+'<p class="hint">이 기간에는 주간 비교용 집계 자료가 없습니다.</p>';return}
  const lab=s=>s?.asOf+(s?.asOfTime?' '+s.asOfTime.slice(0,5):'');
- const msg=g=>g?.reason==='corrected'?'기록 정정 확인 필요':g?.reason==='unfinalized'?'전월 확정 후 비교 가능':g?.reason==='member'?'회원별 비교 자료 부족':'7일 간격 자료 수집 중';
+ const first=(data.snapshots??[]).filter(s=>s.members.some(m=>m.id===p.id)).slice().sort((a,b)=>a.asOf.localeCompare(b.asOf))[0];
+ const expected1=first?CrewWeekly.shift(first.asOf,7):null,expected2=first?CrewWeekly.shift(first.asOf,14):null;
+ const msg=(g,expected)=>g?.reason==='corrected'?'기록 정정 확인 필요':g?.reason==='unfinalized'?'전월 확정 후 비교 가능':g?.reason==='member'?'회원별 비교 자료 부족':expected&&x.latest.asOf<expected?Number(expected.slice(5,7))+'/'+Number(expected.slice(8))+'부터 표시 예정':'비교일 집계 자료 부족';
  const a=x.recent?.km,b=x.previous?.km;
  const fmt=(g)=>g?.km!==null&&g?.km!==undefined?km(g.km):'—';
  const delta=x.delta===null?'—':signed(x.delta)+' km';
- box.innerHTML=head+progress+'<div class="weekly-grid">'+stat('최근 7일 증가',fmt(x.recent),a===null?msg(x.recent):x.priorDay.slice(5)+' → '+x.latest.asOf.slice(5))+stat('그 전 7일 증가',fmt(x.previous),b===null?msg(x.previous):x.earlierDay.slice(5)+' → '+x.priorDay.slice(5))+stat('주간 변화',delta,x.delta===null?'두 구간 비교 자료 필요':'최근 7일 − 직전 7일')+'</div><p class="weekly-caption">집계 기준 '+esc(lab(x.latest))+' KST · 같은 날짜 간격의 누적거리 차이입니다. 실제 달리기 날짜나 횟수와 다를 수 있으며, 누락 자료는 추정하지 않습니다.</p>';
+ box.innerHTML=head+progress+'<div class="weekly-grid">'+stat('최근 7일 증가',fmt(x.recent),a===null?msg(x.recent,expected1):x.priorDay.slice(5)+' → '+x.latest.asOf.slice(5))+stat('그 전 7일 증가',fmt(x.previous),b===null?msg(x.previous,expected2):x.earlierDay.slice(5)+' → '+x.priorDay.slice(5))+stat('주간 변화',delta,x.delta===null?'두 구간 비교 자료 필요':'최근 7일 − 직전 7일')+'</div><p class="weekly-caption">집계 기준 '+esc(lab(x.latest))+' KST · 같은 날짜 간격의 누적거리 차이입니다. 실제 달리기 날짜나 횟수와 다를 수 있으며, 누락 자료는 추정하지 않습니다. 주간 수치는 비교일 자료가 정상 갱신된 경우 표시됩니다.</p>';
 }
 function personalView(){
  let a=Crew.annual(data,selectedYear), r=a.rows.find(x=>x.id===selectedPerson), p=Crew.members(data).find(x=>x.id===selectedPerson);
@@ -239,7 +241,7 @@ function personalView(){
 }
 function refresh(){updateSelectors();monthlyView();annualView();achievementView();personalView();const hint=document.querySelector('#annual .hint');if(hint)hint.textContent='월별 — 표시는 미참가 또는 미등록. 실제 0km는 0으로 표시. 누적거리·참가·평균은 잠정 월 포함; 달성률과 횟수는 월말 확정 참가 기록만 집계합니다.'}
 function show(view){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==view);document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.view===view);t.setAttribute('aria-selected',String(t.dataset.view===view));});}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.chartDetail){$('chartDetail').textContent=b.dataset.chartDetail;return}if(b.dataset.sortView){const v=b.dataset.sortView,st=sortState[v],k=b.dataset.sortKey;if(st.key===k)st.dir=st.dir==='asc'?'desc':'asc';else{st.key=k;st.dir=['rank','name','remaining','perDay'].includes(k)?'asc':'desc'};(v==='monthly'?monthlyView:annualView)();const next=document.querySelector('[data-sort-view=+v+][data-sort-key=+k+]');next?.focus();return}if(b.dataset.view)show(b.dataset.view);if(b.dataset.month){selectedMonth=b.dataset.month;selectedYear=selectedMonth.slice(0,4);refresh()}if(b.dataset.year){let ms=data.months.filter(x=>x.month.startsWith(b.dataset.year+'-')).map(x=>x.month).sort();selectedMonth=ms.at(-1)||b.dataset.year+'-01';selectedYear=b.dataset.year;refresh()}if(b.dataset.member){selectedPerson=b.dataset.member;rememberPerson(selectedPerson);refresh();show('personal')}});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.chartDetail){$('chartDetail').textContent=b.dataset.chartDetail;return}if(b.dataset.sortView){const v=b.dataset.sortView,st=sortState[v],k=b.dataset.sortKey;if(st.key===k)st.dir=st.dir==='asc'?'desc':'asc';else{st.key=k;st.dir=['rank','name','remaining','perDay'].includes(k)?'asc':'desc'};(v==='monthly'?monthlyView:annualView)();const next=Array.from(document.querySelectorAll('button[data-sort-view][data-sort-key]')).find(el=>el.dataset.sortView===v&&el.dataset.sortKey===k);next?.focus();return}if(b.dataset.view)show(b.dataset.view);if(b.dataset.month){selectedMonth=b.dataset.month;selectedYear=selectedMonth.slice(0,4);refresh()}if(b.dataset.year){let ms=data.months.filter(x=>x.month.startsWith(b.dataset.year+'-')).map(x=>x.month).sort();selectedMonth=ms.at(-1)||b.dataset.year+'-01';selectedYear=b.dataset.year;refresh()}if(b.dataset.member){selectedPerson=b.dataset.member;rememberPerson(selectedPerson);refresh();show('personal')}});
 $('query').addEventListener('input',monthlyView);
 $('monthSelect').addEventListener('change',e=>{selectedMonth=e.target.value;selectedYear=selectedMonth.slice(0,4);refresh()});
 $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
