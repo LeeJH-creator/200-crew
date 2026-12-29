@@ -1,10 +1,6 @@
 'use strict';
+if(!document.getElementById('monthTiming')){const u=new URL(location.href);if(u.searchParams.get('v')!=='7'){u.searchParams.set('v','7');location.replace(u.href)}}
 const $=id=>document.getElementById(id);
-// Upgrade old cached entry pages without changing the member-link fragment.
-if(!$('recognitionBadges')){
- const u=new URL(location.href);
- if(u.searchParams.get('v')!=='5'){u.searchParams.set('v','5');location.replace(u.href)}
-}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x===null||x===undefined?'—':Number(x).toLocaleString('ko-KR',{maximumFractionDigits:1,minimumFractionDigits:0});
 const km=x=>x===null||x===undefined?'—':num(x)+' km';
