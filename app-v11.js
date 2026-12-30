@@ -216,59 +216,78 @@ function cardText(ctx,text,x,y,size,color,weight='700',maxWidth=940){
 function rounded(ctx,x,y,w,h,r,fill,stroke){
  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}
 }
-function drawRecordCard(canvas,p,r,year){
+const cardThemeKey='crew200.recordCardTheme.v1';
+let cardTheme=localRead(cardThemeKey)==='cream'?'cream':'black';
+let cardFontsPromise;
+function cardFontsReady(){
+ return cardFontsPromise??=(document.fonts?.load?Promise.all([
+  document.fonts.load('700 246px "Crew Condensed"','2,468.6'),
+  document.fonts.load('italic 700 76px "Crew Condensed"','200 CREW')
+ ]).catch(()=>{}):Promise.resolve());
+}
+function updateCardThemeControls(){
+ $('cardThemeBlack')?.setAttribute('aria-pressed',String(cardTheme==='black'));
+ $('cardThemeCream')?.setAttribute('aria-pressed',String(cardTheme==='cream'));
+}
+function setCardTheme(theme){
+ if(!['black','cream'].includes(theme))return;
+ cardTheme=theme;localSave(cardThemeKey,theme);updateCardThemeControls();
+ personalRecognition(Crew.members(data).find(x=>x.id===selectedPerson));
+}
+function drawRecordCard(canvas,p,r,year,theme=cardTheme){
  canvas.width=1080;canvas.height=1350;
  const ctx=canvas.getContext('2d');if(!ctx)return;
- // Original editorial share card: two metrics, generous white space, abstract track motif.
- const paper='#faf5ed',ink='#262525',muted='#62564b',accent='#ac410c';
- ctx.fillStyle=paper;ctx.fillRect(0,0,1080,1350);
- ctx.fillStyle='#ed4a04';ctx.fillRect(0,0,1080,12);
- // Small overhead stadium track: original stylized lane geometry, not a GPS route.
- function trackPath(x,y,w,h){
-  const r=h/2;ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
-  ctx.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2,false);ctx.lineTo(x+r,y+h);
-  ctx.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5,false);ctx.closePath();
+ const dark=theme!=='cream',P=dark?{
+  top:'#161818',bottom:'#1d1d1c',ink:'#F7F1E9',muted:'#BDBAB4',accent:'#FA734A',rule:'#42413E',track:'#393B3A',trackAccent:'#684034',footer:'#161818',badgeBg:'#2C2623',badgeLine:'#7B5145',badgeText:'#F9B49B'
+ }:{
+  top:'#FAF7F0',bottom:'#F4EDE1',ink:'#242825',muted:'#62675E',accent:'#AF4528',rule:'#CFC9BB',track:'#E0C9B8',trackAccent:'#CE9278',footer:'#F0E7D9',badgeBg:'#F7EDE2',badgeLine:'#D3AE9A',badgeText:'#943D25'
+ };
+ const KR='"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',LAT='"Crew Condensed","Barlow Condensed","Arial Narrow",sans-serif',SANS=KR;
+ function tx(text,x,y,size,color,weight=700,family=KR,maxWidth=940,italic=false,align='left'){
+  ctx.font=(italic?'italic ':'')+weight+' '+size+'px '+family;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(String(text),x,y,maxWidth);
+  const w=Math.min(maxWidth,ctx.measureText(String(text)).width);ctx.textAlign='left';return w;
  }
- function trackMotif(){
-  const x=656,y=825,w=352,h=184;
-  ctx.save();ctx.globalAlpha=.70;trackPath(x,y,w,h);ctx.fillStyle='#c98f6e';ctx.fill();
-  ctx.strokeStyle='#fff8f0';ctx.lineWidth=2.5;
-  for(let inset=9;inset<=45;inset+=9){trackPath(x+inset,y+inset,w-2*inset,h-2*inset);ctx.stroke()}
-  trackPath(x+52,y+52,w-104,h-104);ctx.fillStyle='#f3e9dd';ctx.fill();
-  // A small finish line across the outer straight lanes.
-  ctx.beginPath();ctx.moveTo(x+w*.53,y+1);ctx.lineTo(x+w*.53,y+52);ctx.stroke();ctx.restore();
+ function tracked(text,x,y,color,size=22,gap=3){
+  ctx.font='700 '+size+'px '+SANS;ctx.fillStyle=color;ctx.textAlign='left';
+  for(const c of text){ctx.fillText(c,x,y);x+=ctx.measureText(c).width+gap}
  }
- cardText(ctx,'복사골 마라톤클럽',72,99,31,muted,'700',650);
- cardText(ctx,year+' SEASON',772,99,27,muted,'700',236);
- cardText(ctx,'200 CREW',72,205,82,ink,'800',936);
- cardText(ctx,p.name,72,345,69,ink,'800',936);
- ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,395);ctx.lineTo(1008,395);ctx.stroke();
- cardText(ctx,'연간 누적거리',72,487,39,muted,'700',936);
- if(r.provisional)cardText(ctx,'잠정 포함',72,535,27,muted,'600',936);
- const amount=r.hasRecords?num(r.total):'—';
- const ff='"Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
- let size=155;ctx.font='800 '+size+'px '+ff;
- if(ctx.measureText(amount).width>750)size=Math.max(80,Math.floor(size*750/ctx.measureText(amount).width));
- ctx.font='800 '+size+'px '+ff;
- const width=Math.min(750,ctx.measureText(amount).width);
- cardText(ctx,amount,72,712,size,accent,'800',750);
- if(r.hasRecords)cardText(ctx,'km',72+width+16,708,54,accent,'700',150);
- ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,780);ctx.lineTo(1008,780);ctx.stroke();
- trackMotif();
- cardText(ctx,'200km 달성',72,852,40,muted,'700',550);
- cardText(ctx,r.confirmedParticipation>0?r.confirmedAchievements+'회':'—',72,984,110,ink,'800',550);
- cardText(ctx,r.confirmedParticipation>0?'월말 확정 기록 기준':'확정 참가 기록 없음',72,1048,29,muted,'600',550);
+ function rule(y,color=P.rule,width=2){ctx.beginPath();ctx.moveTo(72,y);ctx.lineTo(1008,y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+ function oval(cx,cy,half,rad,color){
+  ctx.beginPath();ctx.moveTo(cx-half,cy-rad);ctx.lineTo(cx+half,cy-rad);
+  ctx.arc(cx+half,cy,rad,-Math.PI/2,Math.PI/2);ctx.lineTo(cx-half,cy+rad);
+  ctx.arc(cx-half,cy,rad,Math.PI/2,Math.PI*1.5);ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
+ }
+ const g=ctx.createLinearGradient(0,0,0,1350);g.addColorStop(0,P.top);g.addColorStop(1,P.bottom);ctx.fillStyle=g;ctx.fillRect(0,0,1080,1350);
+ for(let n=0;n<6;n++)oval(1018,dark?826:861,dark?168:145,(dark?124:97)+n*26,n===(dark?2:3)?P.trackAccent:P.track);
+ if(dark){ctx.fillStyle=P.accent;ctx.fillRect(70,68,10,77)}
+ tx('200 CREW',dark?104:72,140,76,P.ink,700,LAT,690,true);
+ tx('복사골 마라톤클럽',dark?105:75,185,28,P.muted,400,KR);
+ tracked('SEASON',843,97,P.muted,20,3);tx(year,1008,161,54,P.accent,700,LAT,200,false,'right');
+ rule(228,dark?P.rule:P.ink,dark?2:3);tx(p.name,72,340,65,P.ink,700,KR,936);
+ tracked('ANNUAL DISTANCE',74,412,P.accent,23,4);tx('연간 누적거리'+(r.provisional?' · 잠정 포함':''),72,465,31,P.muted,400,KR);
+ const amount=r.hasRecords?num(r.total):'—',amountColor=dark?P.ink:P.accent;
+ let size=246;ctx.font='700 '+size+'px '+LAT;
+ if(ctx.measureText(amount).width>800)size=Math.floor(size*800/ctx.measureText(amount).width);
+ const w=tx(amount,54,714,size,amountColor,700,LAT,800);
+ if(r.hasRecords)tx('km',54+w+24,710,64,P.accent,700,SANS,125);
+ rule(795);tx('200km 달성',72,875,31,P.muted,700,KR);
+ const count=r.confirmedParticipation>0?String(r.confirmedAchievements):'—',cc=dark?P.accent:P.ink;
+ const cw=tx(count,68,1041,150,cc,700,LAT,440);
+ if(r.confirmedParticipation>0)tx('회',68+cw+14,1036,50,cc,700,KR);
+ tx(r.confirmedParticipation>0?'월말 확정 기록 기준':'확정 참가 기록 없음',72,1103,26,P.muted,400,KR);
+ ctx.fillStyle=P.footer;ctx.fillRect(0,1129,1080,221);
  if(r.badges.length){
-  cardText(ctx,'챌린지 배지',72,1099,28,muted,'700',936);
-  const gap=12,n=r.badges.length,w=Math.min(225,(936-gap*(n-1))/n);
+  const n=r.badges.length,gap=12,bw=Math.min(276,(936-gap*(n-1))/n);
   r.badges.forEach((b,i)=>{
-   const bx=72+i*(w+gap),fill=b.id==='active12'?'#dce8dc':'#f0decb';
-   rounded(ctx,bx,1114,w,52,13,fill);
-   cardText(ctx,b.name,bx+13,1149,27,'#493b30','700',w-26);
+   const x=72+i*(bw+gap),y=1151;
+   rounded(ctx,x,y,bw,65,32,P.badgeBg,P.badgeLine);
+   ctx.beginPath();ctx.arc(x+33,y+32,16,0,Math.PI*2);ctx.strokeStyle=P.badgeText;ctx.lineWidth=2;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+24,y+32);ctx.lineTo(x+31,y+39);ctx.lineTo(x+42,y+24);ctx.lineWidth=3;ctx.stroke();
+   tx(b.name,x+58,y+41,25,P.badgeText,700,KR,bw-68);
   });
  }
- ctx.strokeStyle='#d8c9ba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,1195);ctx.lineTo(1008,1195);ctx.stroke();
- cardText(ctx,year+'년  ·  '+(r.asOf?r.asOf+' 기준':'자료 미등록'),72,1262,29,muted,'600',936);
+ rule(1245);tx(r.asOf?r.asOf.replace(/-/g,'.')+' 기준':'자료 미등록',72,1305,25,P.muted,400,KR);
+ tracked('RUNNING CLUB',748,1302,P.muted,20,2);
 }
 function personalRecognition(p){
  const section=$('personalRecognition'),canvas=$('recordCanvas');if(!section||!canvas)return;
@@ -281,15 +300,22 @@ function personalRecognition(p){
  box.innerHTML=r.badges.length?r.badges.map(recognitionBadgeMarkup).join(''):'<span class="hint">아직 배지 없음 · 한 걸음씩 도전해 보세요.</span>';
  st.textContent='최장 연속 '+r.longest+'개월 · 최근 연속 '+r.current+'개월 · '+selectedYear+'년 실제 러닝 '+r.activeMonths+'개월 (월말 확정 기준)';
  canvas.setAttribute('aria-label',p.name+' '+selectedYear+'년 러닝 기록 카드');
- drawRecordCard(canvas,p,r,selectedYear);
- cardFileName='200CREW_'+p.name.replace(/[^\p{L}\p{N}_-]/gu,'_')+'_'+selectedYear+'.png';
- if(canvas.toBlob)canvas.toBlob(blob=>{
-  if(v!==cardRenderVersion||!blob)return;
-  selectedCardBlob=blob;dl.disabled=false;
-  if(sh&&navigator.canShare&&navigator.share){
-   try{sh.hidden=!navigator.canShare({files:[new File([blob],cardFileName,{type:'image/png'})]})}catch{sh.hidden=true}
-  }
- },'image/png');
+ updateCardThemeControls();
+ const theme=cardTheme,year=selectedYear;
+ cardFileName='200CREW_'+p.name.replace(/[^\p{L}\p{N}_-]/gu,'_')+'_'+year+'_'+theme+'.png';
+ const render=()=>{
+  if(v!==cardRenderVersion)return;
+  drawRecordCard(canvas,p,r,year,theme);
+  if(canvas.toBlob)canvas.toBlob(blob=>{
+   if(v!==cardRenderVersion||!blob)return;
+   selectedCardBlob=blob;dl.disabled=false;
+   if(sh&&navigator.canShare&&navigator.share){
+    try{sh.hidden=!navigator.canShare({files:[new File([blob],cardFileName,{type:'image/png'})]})}catch{sh.hidden=true}
+   }
+  },'image/png');
+ };
+ drawRecordCard(canvas,p,r,year,theme);
+ cardFontsReady().then(render);
 }
 function downloadCard(){
  if(!selectedCardBlob)return;
@@ -376,6 +402,8 @@ $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refres
 $('achievementYear')?.addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;rememberPerson(selectedPerson);personalView()});
+$('cardThemeBlack')?.addEventListener('click',()=>setCardTheme('black'));
+$('cardThemeCream')?.addEventListener('click',()=>setCardTheme('cream'));
 $('downloadCard')?.addEventListener('click',downloadCard);
 $('shareCard')?.addEventListener('click',shareCard);
 refresh();
