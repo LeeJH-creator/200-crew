@@ -14,8 +14,8 @@ const stat=(label,value,sub='')=>'<div class="stat"><span>'+esc(label)+'</span><
 const nameButton=x=>'<button class="member" data-member="'+esc(x.id)+'">'+esc(x.name)+'</button>';
 const blank=(n,msg)=>'<tr><td colspan="'+n+'" class="empty">'+esc(msg)+'</td></tr>';
 let data=Crew.validate(structuredClone(window.CREW_DATA)), dirty=false;
-let selectedMonth=data.months.map(m=>m.month).sort().at(-1)||'2026-12', selectedYear=selectedMonth.slice(0,4), selectedPerson=rememberedPerson()||Crew.members(data)[0]?.id;
-function rememberedPerson(){try{return localStorage.getItem('crew200.lastMember.v1')}catch{return null}}
+let selectedMonth=data.months.map(m=>m.month).sort().at(-1)||'2026-12', selectedYear=selectedMonth.slice(0,4), selectedPerson=localStorageSafePin();
+function localStorageSafePin(){try{return localStorage.getItem('crew200.pinnedMember.v1')||null}catch{return null}}
 function rememberPerson(id){try{localStorage.setItem('crew200.lastMember.v1',id)}catch{}}
 const sortState={monthly:{key:'rank',dir:'asc'},annual:{key:'rank',dir:'asc'}};
 function populateSelect(el,items,value){el.innerHTML=items.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');if(items.some(x=>x[0]===value))el.value=value}
@@ -25,8 +25,8 @@ function updateSelectors(){
  populateSelect($('yearSelect'),ys.map(y=>[y,y+'년']),selectedYear);
  if($('achievementYear'))populateSelect($('achievementYear'),ys.map(y=>[y,y+'년']),selectedYear);
  populateSelect($('personalYear'),ys.map(y=>[y,y+'년']),selectedYear);
- let persons=Crew.members(data);if(!persons.some(x=>x.id===selectedPerson))selectedPerson=persons[0]?.id;
- populateSelect($('personSelect'),persons.map(x=>[x.id,x.name]),selectedPerson);
+ let persons=Crew.members(data);if(!persons.some(x=>x.id===selectedPerson))selectedPerson=null;
+ populateSelect($('personSelect'),[['','회원 선택'],...persons.map(x=>[x.id,x.name])],selectedPerson||'');
  let yr=selectedMonth.slice(0,4), months=Array.from({length:12},(_,i)=>yr+'-'+String(i+1).padStart(2,'0'));
  populateSelect($('monthSelect'),months.map(m=>[m,m.slice(5)+'월']),selectedMonth);
  $('monthYearButtons').innerHTML=ys.map(y=>'<button class="'+(yr===y?'active':'')+'" data-year="'+esc(y)+'">'+esc(y)+'년</button>').join('');
@@ -45,7 +45,7 @@ function deltaCell(value,formatter=signed){return '<td class="'+(value>0?'positi
 function localRead(key){try{return localStorage.getItem(key)}catch{return null}}
 function localSave(key,value){try{localStorage.setItem(key,value)}catch{}}
 let pinnedId=localRead('crew200.pinnedMember.v1')||null;
-let monthLayout=localRead('crew200.monthLayout.v1')==='cards'?'cards':'table',monthFilter='all',monthFilterMonth=null;
+let monthLayout=localRead('crew200.monthLayout.v1')==='cards'?'cards':'table',monthFilter='all',monthFilterMonth=null,monthDetailed=false;
 function monthStatus(r,provisional){return r.achieved?'달성':r.near?'달성 코앞':provisional?'진행':'미달성'}
 function progressMarkup(r){
  const percent=Math.floor(r.km/200*100),width=Math.min(100,Math.max(0,percent));
@@ -60,8 +60,9 @@ function renderMonthTools(x,provisional){
  const defs=filterDefinitions(provisional);
  if(!defs.some(d=>d[0]===monthFilter))monthFilter='all';
  const rows=x?.rows||[];
- $('monthFilters').innerHTML=defs.map(([key,label,fn])=>'<button type="button" class="filter-chip" data-month-filter="'+key+'" aria-pressed="'+String(monthFilter===key)+'"'+(key==='improved'&&provisional?' title="월말 예상과 전월 확정 실적 비교"':'')+'>'+label+' <span>'+rows.filter(fn).length+'</span></button>').join('');
+ $('monthFilters').innerHTML=defs.map(([key,label,fn])=>'<button type="button" class="filter-chip" data-month-filter="'+key+'" aria-pressed="'+String(monthFilter===key)+'"'+(key==='improved'&&provisional?' title="월말 예상과 전월 확정 실적 비교"':'')+'>'+label+(key==='achieved'?'':' <span>'+rows.filter(fn).length+'</span>')+'</button>').join('');
  const cards=monthLayout==='cards',pane=document.querySelector('.monthly-scroll');
+ const detail=$('monthDetailToggle');if(detail){detail.hidden=cards;detail.setAttribute('aria-pressed',String(monthDetailed));detail.textContent=monthDetailed?'핵심 항목만':'상세 수치 보기'}
  if(pane)pane.hidden=cards;
  $('monthlyScrollTip').hidden=cards;$('monthlyCards').hidden=!cards;$('cardSortWrap').hidden=!cards;
  $('layoutTable').setAttribute('aria-pressed',String(!cards));$('layoutCards').setAttribute('aria-pressed',String(cards));
@@ -83,7 +84,7 @@ function renderMilestones(x){
  const el=$('monthMilestones');if(!el)return;el.hidden=!x;
  if(!x){el.innerHTML='';return}
  const items=milestoneCounts(x.rows),state=x.m.final?'월말 확정':'현재 집계 · 잠정';
- el.innerHTML='<div class="crew-growth-heading"><h3>함께 쌓아가는 작은 성취</h3><span>'+state+'</span></div><div class="milestone-grid">'+items.map(({goal,count})=>'<div class="milestone-tile"><span>'+goal+'km 이상</span><strong>'+count+'<small>명</small></strong><div class="milestone-meter" aria-hidden="true"><i style="width:'+(x.rows.length?100*count/x.rows.length:0)+'%"></i></div></div>').join('')+'</div><p class="crew-growth-note">100·150km는 중간 성취, 200km는 크루의 월 목표입니다. 각 기준을 넘은 인원은 중복 집계됩니다.</p>';
+ el.innerHTML='<div class="crew-growth-heading"><h3>함께 쌓아가는 작은 성취</h3><span>'+state+'</span></div><div class="milestone-grid">'+items.filter(({goal})=>goal!==200).map(({goal,count})=>'<div class="milestone-tile"><span>'+goal+'km 이상</span><strong>'+count+'<small>명</small></strong><div class="milestone-meter" aria-hidden="true"><i style="width:'+(x.rows.length?100*count/x.rows.length:0)+'%"></i></div></div>').join('')+'</div><p class="crew-growth-note">100·150km는 중간 성취입니다. 각 기준을 넘은 인원은 중복 집계됩니다. 200km 달성 인원은 상단에 표시합니다.</p>';
 }
 function personalMilestoneProgress(d,id,m,amount){
  const goals=[100,150,200],next=goals.find(g=>amount<g);
@@ -141,8 +142,10 @@ function renderMonthHighlights(x,provisional){
  near.innerHTML='<div class="near-head"><strong>200km 달성 코앞 · 응원해요!</strong><span>남은 기간 '+esc(rem)+(x.timing.hasTime?' (집계 시각 기준)':' (기준일 이후)')+'</span></div><div class="near-people">'+nearRows.map(r=>'<div class="near-person">'+nameButton(r)+'<b>'+km(r.km)+'</b><small>'+km(r.remaining)+' 남음</small></div>').join('')+'</div>';
  }
 }
+function dailyNeed(r){return r.achieved?'달성 완료':r.perDay===null?'—':r.perDay>30?'—':km(Math.ceil(r.perDay*10)/10)}
+function shownRate(r,estimated){return r.last>=50?(estimated?r.estimatedRate:r.rate):null}
 function renderMonthlyCards(rows,provisional){
- if(!$('monthlyCards'))return;$('monthlyCards').innerHTML=rows.length?rows.map(r=>'<article class="month-card"><div class="month-card-head"><span class="rank">#'+r.rank+'</span>'+nameButton(r)+'<span class="status '+(r.near?'near':!r.achieved?'wait':'')+'">'+monthStatus(r,provisional)+'</span></div><div class="month-card-distance"><strong>'+km(r.km)+'</strong><span>'+Math.floor(r.km/200*100)+'%</span></div>'+progressMarkup(r)+'<div class="month-card-details"><span>'+(r.achieved?'목표 달성':km(r.remaining)+' 남음')+'</span>'+(provisional&&!r.achieved&&r.perDay!==null?'<span>하루 필요 '+km(Math.ceil(r.perDay*10)/10)+'</span>':'')+'</div></article>').join(''):'<p class="hint">해당 회원이 없습니다.</p>';
+ if(!$('monthlyCards'))return;$('monthlyCards').innerHTML=rows.length?rows.map(r=>'<article class="month-card"><div class="month-card-head"><span class="rank">#'+r.rank+'</span>'+nameButton(r)+'<span class="status '+(r.near?'near':!r.achieved?'wait':'')+'">'+monthStatus(r,provisional)+'</span></div><div class="month-card-distance"><strong>'+km(r.km)+'</strong><span>'+Math.floor(r.km/200*100)+'%</span></div>'+progressMarkup(r)+'<div class="month-card-details"><span>'+(r.achieved?'목표 달성':km(r.remaining)+' 남음')+'</span>'+(provisional&&!r.achieved&&r.perDay!==null?'<span>하루 필요 '+dailyNeed(r)+'</span>':'')+'</div></article>').join(''):'<p class="hint">해당 회원이 없습니다.</p>';
 }
 function refreshPinButton(p){
  const b=$('pinMember'),on=!!p&&p.id===pinnedId;if(!b)return;b.disabled=!p;b.setAttribute('aria-pressed',String(on));b.textContent=on?'내 기록 고정 해제':'내 기록으로 고정';
@@ -199,20 +202,21 @@ function renderHeatmap(){
 
 function monthlyView(){
  const x=Crew.monthly(data,selectedMonth),provisional=!!x&&!x.m.final;
- const cols=[['rank','순위'],['name','회원'],['km','누적거리'],['achieved','200km 달성'],['remaining','목표 부족']];
- if(provisional)cols.push(['perDay','하루 필요'],['estimate','월말 예상'],['delta','현재−전월'],['estimatedDelta','예상−전월'],['estimatedRate','예상 향상률']);
- else cols.push(['delta','전월 차이'],['rate','향상률']);
- const st=sortState.monthly;if(!cols.some(c=>c[0]===st.key)){st.key='rank';st.dir='asc'}
- $('monthHead').innerHTML=sortHead('monthly',cols);document.querySelector('.monthly-table')?.classList.toggle('provisional',provisional);
+ const cols=[['rank','순위'],['name','회원'],['km','누적거리'],['achieved','상태'],['remaining','목표 부족']];
+ if(provisional){cols.push(['perDay','하루 필요']);if(monthDetailed)cols.push(['estimate','월말 예상'],['delta','현재−전월'],['estimatedDelta','예상−전월'],['estimatedRate','예상 향상률']);}
+ else{cols.push(['delta','전월 차이']);if(monthDetailed)cols.push(['rate','향상률']);}
+ const st=sortState.monthly;if(!cols.some(c=>c[0]===st.key)&&!(monthLayout==='cards'&&st.key==='estimatedDelta')){st.key='rank';st.dir='asc'}
+ $('monthHead').innerHTML=sortHead('monthly',cols);const table=document.querySelector('.monthly-table');table?.classList.toggle('provisional',provisional);table?.classList.toggle('detailed',monthDetailed);
  const activeFilter=renderMonthTools(x,provisional);renderMonthHighlights(x,provisional);renderMilestones(x);seasonalMonthlyBanner();
  if(!x){$('monthInfo').textContent=selectedMonth+' · 등록된 자료 없음';$('monthTiming').textContent='';$('monthStats').innerHTML='';$('monthRows').innerHTML=blank(cols.length,'아직 자료가 등록되지 않았습니다.');if($('monthlyCards'))$('monthlyCards').innerHTML='<p class="hint">아직 자료가 등록되지 않았습니다.</p>';if($('monthFilterInfo'))$('monthFilterInfo').textContent='';return}
- $('monthInfo').textContent=x.month+' · '+x.m.asOf+(x.timing.hasTime?' '+x.m.asOfTime+' KST':'')+' 기준 · '+(x.m.final?'월말 확정':'진행 중 (월말 미확정)');
  const t=x.timing;
- $('monthTiming').textContent=x.m.final?'월말 확정 기록 · 전월 확정 실적과 비교.':(t.hasTime?'집계일 '+t.day+'/'+t.total+'일 · 남은 기간 '+remainingTimeLabel(t)+' (집계 시각 기준).':'기준일 포함 '+t.day+'/'+t.total+'일로 보수적으로 계산 · 당일 오전 집계는 하루가 아직 끝나지 않았습니다. 남은 기간은 기준일 다음 날부터 '+t.remaining+'일.')+' 월말 예상: 현재 일평균 × 전체 월 일수. 현재·예상 전월 차이 및 예상 향상률: 전월 확정 실적 대비.';
- $('monthStats').innerHTML=stat('참가자',x.rows.length+'명','등록된 순위표 인원')+stat('200km 달성',x.achieved+'명',x.rows.length?'달성률 '+pct(x.achieved/x.rows.length):'—')+stat(provisional?'월말 예상 달성':'월말 달성',x.projected+'명',provisional?'현재 페이스 유지 가정':'최종')+stat('평균 거리',km(x.average),'전체 '+km(x.total));
- const q=$('query').value.trim().toLowerCase(),rows=Crew.sortedRows(x.rows.filter(r=>r.name.toLowerCase().includes(q)&&activeFilter(r)),st.key,st.dir,(r,k)=>k==='achieved'?Number(r.achieved):r[k]);
+ $('monthInfo').textContent=x.month+' · '+x.m.asOf+(t.hasTime?' '+x.m.asOfTime+' KST':'')+' 기준 · '+(x.m.final?'월말 확정':('잠정 · 경과 '+num(t.elapsed)+'/'+t.total+'일 · 남은 '+remainingTimeLabel(t)));
+ $('monthTiming').textContent=x.m.final?'전월 확정 실적과 비교합니다. 전월 50km 미만은 향상률을 표시하지 않습니다.':'월말 예상 = 현재 일평균 × 월 전체 일수. 하루 필요 30km 초과 및 전월 50km 미만의 예상 향상률은 —로 표시합니다.'+(t.hasTime?' 집계 시각 기준.':' 기준일 포함 경과일 계산.');
+ $('monthStats').innerHTML=stat('참가자',x.rows.length+'명','등록 인원')+stat('200km 달성',x.achieved+'명',x.rows.length?'달성률 '+pct(x.achieved/x.rows.length):'—')+(provisional?stat('월말 예상 달성',x.projected+'명','현재 페이스 유지 가정'):stat('전체 거리',km(x.total),'월말 확정'))+stat('평균 거리',km(x.average),provisional?'전체 '+km(x.total):'참가자 평균');
+ const q=$('query').value.trim().toLowerCase(),rows=Crew.sortedRows(x.rows.filter(r=>r.name.toLowerCase().includes(q)&&activeFilter(r)),st.key,st.dir,(r,k)=>k==='achieved'?Number(r.achieved):k==='estimatedRate'?shownRate(r,true):k==='rate'?shownRate(r,false):k==='perDay'?(r.perDay>30?null:r.perDay):r[k]);
  if($('monthFilterInfo'))$('monthFilterInfo').textContent=rows.length+'명 표시 · 전체 '+x.rows.length+'명';renderMonthlyCards(rows,provisional);
- $('monthRows').innerHTML=rows.length?rows.map(r=>'<tr'+(r.near?' class="near-row"':'')+'><td class="rank '+(r.rank<=3?'top':'')+'">'+r.rank+'</td><td>'+nameButton(r)+'</td><td><strong>'+km(r.km)+'</strong>'+progressMarkup(r)+'</td><td><span class="status '+(r.near?'near':!r.achieved?'wait':'')+'">'+(r.achieved?'달성':r.near?'달성 코앞':provisional?'진행':'미달성')+'</span></td><td>'+km(r.remaining)+'</td>'+(provisional?'<td>'+(!r.achieved&&r.perDay!==null?km(Math.ceil(r.perDay*10)/10):r.achieved?'달성 완료':'오늘 마감')+'</td><td>'+km(r.estimate)+'</td>'+deltaCell(r.delta)+deltaCell(r.estimatedDelta)+deltaCell(r.estimatedRate,pct):deltaCell(r.delta)+deltaCell(r.rate,pct))+'</tr>').join(''):blank(cols.length,'해당 회원이 없습니다.');
+ const cells={rank:r=>'<td class="rank '+(r.rank<=3?'top':'')+'">'+r.rank+'</td>',name:r=>'<td>'+nameButton(r)+'</td>',km:r=>'<td><strong>'+km(r.km)+'</strong>'+progressMarkup(r)+'</td>',achieved:r=>'<td><span class="status '+(r.near?'near':!r.achieved?'wait':'')+'">'+monthStatus(r,provisional)+'</span></td>',remaining:r=>'<td>'+km(r.remaining)+'</td>',perDay:r=>'<td>'+dailyNeed(r)+'</td>',estimate:r=>'<td>'+km(r.estimate)+'</td>',delta:r=>deltaCell(r.delta),estimatedDelta:r=>deltaCell(r.estimatedDelta),estimatedRate:r=>deltaCell(shownRate(r,true),pct),rate:r=>deltaCell(shownRate(r,false),pct)};
+ $('monthRows').innerHTML=rows.length?rows.map(r=>'<tr'+(r.near?' class="near-row"':'')+'>'+cols.map(([key])=>cells[key](r)).join('')+'</tr>').join(''):blank(cols.length,'해당 회원이 없습니다.');
 }
 function annualView(){
  renderSeason('seasonAnnual',selectedYear);renderAnnualTrend();
@@ -249,6 +253,8 @@ function recognitionData(d,id,year){
   {id:'streak12',icon:'★',name:'12개월 연속',detail:'200km 12개월 연속',earned:longest>=12},
   {id:'active12',icon:'✓',name:'12개월 개근',detail:year+'년 매월 0km 초과 러닝',earned:activeMonths===12}
  ].filter(b=>b.earned);
+ const highestStreak=badges.filter(b=>b.id.startsWith('streak')).at(-1);
+ for(const b of badges)if(b.id.startsWith('streak'))b.name=b===highestStreak?'최장 '+longest+'개월':b.name.replace(' 연속',' 이상');
  return {longest,current,confirmedAchievements:yrFinal.filter(r=>r.x.km>=200).length,confirmedParticipation:yrFinal.length,
   activeMonths,total:Math.round(yrRows.reduce((s,r)=>s+r.x.km,0)*100)/100,
   highest:highest?{km:highest.x.km,month:highest.m.month}:null,provisional:yrRows.some(r=>!r.m.final),
@@ -438,6 +444,8 @@ function personalView(){
  let a=Crew.annual(data,selectedYear), r=a.rows.find(x=>x.id===selectedPerson), p=Crew.members(data).find(x=>x.id===selectedPerson);
  let confirmed=Crew.annual({...data,months:data.months.filter(m=>m.final)},selectedYear).rows.find(x=>x.id===selectedPerson);
  $('personalName').textContent=p?p.name+' 개인 기록':'개인별 누적 기록';refreshPinButton(p);
+ $('personalEmpty').hidden=!!p;$('personalContent').hidden=!p;
+ if(!p){$('personalInfo').textContent='회원 선택 후 기록을 확인하세요.';personalRecognition(null);return}
  personalNeighbors(p);
  personalWeekly(p);
  $('personalInfo').textContent=selectedYear+'년 · 누적은 잠정 포함 · 달성 횟수는 확정 월 기준';
@@ -453,13 +461,14 @@ function refresh(){updateSelectors();monthlyView();annualView();achievementView(
 function show(view){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==view);document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.view===view);t.setAttribute('aria-selected',String(t.dataset.view===view));});}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.trendMonth){selectTrendMonth(b.dataset.trendMonth);return}if(b.dataset.heatDetail){if($('heatmapDetail'))$('heatmapDetail').textContent=b.dataset.heatDetail;return}if(b.dataset.monthFilter){monthFilter=b.dataset.monthFilter;monthlyView();Array.from(document.querySelectorAll('button[data-month-filter]')).find(el=>el.dataset.monthFilter===monthFilter)?.focus();return}if(b.dataset.monthLayout){monthLayout=b.dataset.monthLayout==='cards'?'cards':'table';localSave('crew200.monthLayout.v1',monthLayout);monthlyView();return}if(b.dataset.chartDetail){$('chartDetail').textContent=b.dataset.chartDetail;return}if(b.dataset.sortView){const v=b.dataset.sortView,st=sortState[v],k=b.dataset.sortKey;if(st.key===k)st.dir=st.dir==='asc'?'desc':'asc';else{st.key=k;st.dir=['rank','name','remaining','perDay'].includes(k)?'asc':'desc'};(v==='monthly'?monthlyView:annualView)();const next=Array.from(document.querySelectorAll('button[data-sort-view][data-sort-key]')).find(el=>el.dataset.sortView===v&&el.dataset.sortKey===k);next?.focus();return}if(b.dataset.view)show(b.dataset.view);if(b.dataset.month){selectedMonth=b.dataset.month;selectedYear=selectedMonth.slice(0,4);refresh()}if(b.dataset.year){let ms=data.months.filter(x=>x.month.startsWith(b.dataset.year+'-')).map(x=>x.month).sort();selectedMonth=ms.at(-1)||b.dataset.year+'-01';selectedYear=b.dataset.year;refresh()}if(b.dataset.member){selectedPerson=b.dataset.member;rememberPerson(selectedPerson);refresh();show('personal')}});
 $('query').addEventListener('input',monthlyView);
+$('monthDetailToggle')?.addEventListener('click',()=>{monthDetailed=!monthDetailed;monthlyView()});
 $('cardSort')?.addEventListener('change',e=>{const key=e.target.value;sortState.monthly={key:key==='improvement'?(Crew.monthly(data,selectedMonth)?.m.final?'delta':'estimatedDelta'):key,dir:['rank','remaining'].includes(key)?'asc':'desc'};monthlyView()});
 $('pinMember')?.addEventListener('click',()=>{if(!selectedPerson)return;pinnedId=pinnedId===selectedPerson?null:selectedPerson;localSave('crew200.pinnedMember.v1',pinnedId||'');refreshPinButton(Crew.members(data).find(m=>m.id===selectedPerson));monthlyView()});
 $('monthSelect').addEventListener('change',e=>{selectedMonth=e.target.value;selectedYear=selectedMonth.slice(0,4);refresh()});
 $('yearSelect').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('achievementYear')?.addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
 $('personalYear').addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
-$('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value;rememberPerson(selectedPerson);personalView()});
+$('personSelect').addEventListener('change',e=>{selectedPerson=e.target.value||null;rememberPerson(selectedPerson||'');personalView()});
 $('cardThemeBlack')?.addEventListener('click',()=>setCardTheme('black'));
 $('cardThemeCream')?.addEventListener('click',()=>setCardTheme('cream'));
 $('downloadCard')?.addEventListener('click',downloadCard);
