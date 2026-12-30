@@ -1,0 +1,4 @@
+/* Club cafe orange retained only in the light-mode heading. Menu restored to base theme. */
+html:not([data-theme="dark"]) .shell { border-top-color:#f56b0a; }
+html:not([data-theme="dark"]) #crewHeader > p:first-child { color:#b94b00!important; }
+html:not([data-theme="dark"]) #crewHeader h1 { color:#d75a00; }
