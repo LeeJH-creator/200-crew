@@ -1,0 +1,9 @@
+/* Club cafe brand orange: limited to the light-mode heading and main navigation. */
+html:not([data-theme="dark"]) .shell { border-top-color:#f56b0a; }
+html:not([data-theme="dark"]) #crewHeader > p:first-child { color:#b94b00!important; }
+html:not([data-theme="dark"]) #crewHeader h1 { color:#d75a00; }
+html:not([data-theme="dark"]) .tabs { background:#f56b0a; border-color:#e45b04; }
+html:not([data-theme="dark"]) .tabs .tab { color:#281509; }
+html:not([data-theme="dark"]) .tabs .tab:not(.active):hover { background:#ff9a47; color:#281509; }
+html:not([data-theme="dark"]) .tabs .tab.active { color:#a63d07; background:#fff; box-shadow:inset 0 -3px #f56b0a,0 1px 3px #23232320; }
+html:not([data-theme="dark"]) .tabs .tab:focus-visible { outline:2px solid #281509; outline-offset:-3px; }
