@@ -176,7 +176,9 @@ function historySummary(d){
   const confirmed=Crew.round(months.filter(m=>m.final).reduce((s,m)=>s+m.members.reduce((t,r)=>t+r.km,0),0));
   const participants=new Set(months.flatMap(m=>m.members.map(r=>r.id))).size;
   const achievements=months.filter(m=>m.final).reduce((s,m)=>s+m.members.filter(r=>r.km>=200).length,0);
-  return {year,total,confirmed,participants,achievements,registered:months.length,finalized:months.filter(m=>m.final).length};
+  const participationCount=months.reduce((s,m)=>s+m.members.length,0);
+  const confirmedCount=months.filter(m=>m.final).reduce((s,m)=>s+m.members.length,0);
+  return {year,total,confirmed,participants,achievements,registered:months.length,finalized:months.filter(m=>m.final).length,averagePeople:months.length?participationCount/months.length:null,confirmedRate:confirmedCount?achievements/confirmedCount:null};
  });
  const total=Crew.round(rows.reduce((s,r)=>s+r.total,0));
  return {rows,total,laps:total/EARTH_CIRCUMFERENCE_KM,months:d.months.length,achievements:rows.reduce((s,r)=>s+r.achievements,0),pending:rows.filter(r=>r.finalized<r.registered)};
@@ -187,10 +189,10 @@ function renderHistory(){
  const max=Math.max(10000,Math.ceil(Math.max(...rows.map(r=>r.total))/10000)*10000);
  const first=rows[0].year,last=rows.at(-1).year,n=rows.length;
  const heading='함께 달린 '+n+'년',span=first===last?first+'년':first+' – '+last;
- box.innerHTML='<div class="history-heading"><h3>'+heading+'</h3><p>'+span+' · '+h.months+'개월 기록</p></div><div class="history-hero"><div class="history-total"><span>'+n+'년 누적거리</span><strong>'+num(h.total)+' <small>km</small></strong></div><div class="history-summary"><strong>지구 약 '+h.laps.toFixed(2)+'바퀴</strong><b>200 km 달성 '+h.achievements.toLocaleString('ko-KR')+'회 (확정)</b></div></div><h4>연도별 비교</h4><div class="history-col-head" aria-hidden="true"><span>연도</span><span>누적거리 (km)</span><span>참가 인원</span><span>200 km 달성</span></div><div class="history-rows">'+rows.map(r=>{
+ box.innerHTML='<div class="history-heading"><h3>'+heading+'</h3><p>'+span+' · '+h.months+'개월 기록</p></div><div class="history-hero"><div class="history-total"><span>'+n+'년 누적거리</span><strong>'+num(h.total)+' <small>km</small></strong></div><div class="history-summary"><strong>지구 약 '+h.laps.toFixed(2)+'바퀴</strong><b>200 km 달성 '+h.achievements.toLocaleString('ko-KR')+'회 (확정)</b></div></div><div class="history-chart-heading"><h4>연도별 비교</h4><span>막대 상한 '+max.toLocaleString('ko-KR')+' km</span></div><div class="history-col-head" aria-hidden="true"><span>연도</span><span>누적거리 (km)</span><span>참가 인원</span><span>200 km 달성</span></div><div class="history-rows">'+rows.map(r=>{
   const pending=r.finalized<r.registered,confirmed=r.confirmed/max*100,provisional=Math.max(0,(r.total-r.confirmed)/max*100);
-  return '<article class="history-row"><div class="history-year"><strong>'+r.year+'</strong>'+(pending?'<small>잠정 포함</small>':'')+'</div><div class="history-distance"><strong>'+num(r.total)+' <small>km</small></strong><div class="history-track" role="img" aria-label="'+esc(r.year+'년 확정 '+km(r.confirmed)+(pending?' · 잠정 '+km(Crew.round(r.total-r.confirmed)):''))+'"><i style="width:'+confirmed+'%"></i>'+(pending?'<i class="history-provisional" style="width:'+provisional+'%"></i>':'')+'</div></div><div class="history-people"><span>참가 인원</span><strong>'+r.participants+'명</strong></div><div class="history-achievements"><span>200 km 달성</span><strong>'+r.achievements+'회</strong>'+(pending?'<small>'+r.finalized+'개월 확정</small>':'')+'</div></article>';
- }).join('')+'</div><p class="history-note">'+(h.pending.length?'빗금은 진행 중인 월의 잠정 거리입니다. ':'')+'달성 횟수는 월말 확정 기록만 집계합니다.</p>';
+  return '<article class="history-row"><div class="history-year"><strong>'+r.year+'</strong>'+(pending?'<small>잠정 포함</small>':'')+'</div><div class="history-distance"><strong>'+num(r.total)+' <small>km</small></strong><div class="history-track" role="img" aria-label="'+esc(r.year+'년 확정 '+km(r.confirmed)+(pending?' · 잠정 '+km(Crew.round(r.total-r.confirmed)):''))+'"><i style="width:'+confirmed+'%"></i>'+(pending?'<i class="history-provisional" style="width:'+provisional+'%"></i>':'')+'</div></div><div class="history-people"><span>참가 인원</span><strong>'+r.participants+'명</strong><div class="history-secondary">월평균 <b>'+num(r.averagePeople)+'명</b></div></div><div class="history-achievements"><span>200 km 달성</span><strong>'+r.achievements+'회</strong><div class="history-secondary">달성률 <b>'+pct(r.confirmedRate)+'</b></div>'+(pending?'<small>'+r.finalized+'개월 확정</small>':'')+'</div></article>';
+ }).join('')+'</div><p class="history-note">'+(h.pending.length?'빗금은 진행 중인 월의 잠정 거리입니다. ':'')+'월평균 참가 인원은 등록 월 기준, 달성률·횟수는 월말 확정 참가 건 기준입니다.</p>';
 }
 const HEAT_LABELS={hit:'달성(확정)',miss:'미달성(확정)',pending:'잠정 기록',absent:'등록 기록 없음',undated:'월 미등록'};
 function heatmapEntry(m,id){

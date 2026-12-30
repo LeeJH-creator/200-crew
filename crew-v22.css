@@ -518,6 +518,12 @@ html[data-theme="dark"] .history-panel{--history-accent:#ffba84;--history-bar:#e
 .history-summary>strong{font-size:21px;color:var(--history-accent)}
 .history-summary>b{font-size:18px;color:var(--history-hit)}
 .history-panel h4{font-size:20px;margin:19px 0 9px}
+.history-chart-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:8px}
+.history-chart-heading>span{font-size:13px;color:var(--muted);font-weight:600}
+.history-secondary{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.45}
+.history-secondary b{font-weight:750;color:var(--ink)}
+.history-achievements .history-secondary b{color:var(--history-hit)}
+
 .history-col-head,.history-row{display:grid;grid-template-columns:minmax(85px,.95fr) minmax(190px,3fr) minmax(90px,1fr) minmax(110px,1.25fr);align-items:center;gap:13px}
 .history-col-head{font-size:14px;color:var(--muted);font-weight:700;padding:0 2px 8px;text-align:right}
 .history-col-head>span:first-child,.history-col-head>span:nth-child(2){text-align:left}
@@ -555,7 +561,7 @@ html[data-theme="dark"] .history-panel{--history-accent:#ffba84;--history-bar:#e
  .history-people,.history-achievements{border-top:1px solid var(--rule);padding-top:7px;text-align:left}
  .history-people>span,.history-achievements>span{display:block;font-size:14px;font-weight:700;color:var(--muted)}
  .history-people>strong,.history-achievements>strong{font-size:23px;font-weight:850}
- .history-achievements small{font-size:12px}
+ .history-achievements small{font-size:12px}.history-secondary{font-size:14px}.history-secondary b{font-size:16px}
  .history-note{border-top:0;font-size:13px}
 
 
