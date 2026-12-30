@@ -108,8 +108,8 @@ label input,label select{font-size:16px;min-height:44px}
 .weekly-caption{font-size:14px;line-height:1.5;color:#526e64;margin:12px 0 0}
 
 
-/* Freeze the header row inside the vertically and horizontally scrollable rank tables. */
-.annual-scroll{max-height:clamp(240px,65vh,640px);max-height:clamp(240px,65dvh,640px);overflow:auto}
+/* Preserve horizontal scrolling and frozen name columns; vertical scrolling belongs to the page. */
+.annual-scroll{max-height:none;overflow-x:auto}
 .monthly-scroll{max-height:none;overflow-x:auto}
 .monthly-table thead th,.annual-table thead th{position:sticky;top:0;z-index:3;background:#f2f5f9;box-shadow:inset 0 -1px #cbd5e1}
 .monthly-table thead th:nth-child(-n+2),.annual-table thead th:nth-child(-n+2){z-index:4;background:#e5eaf1}
@@ -132,7 +132,7 @@ label input,label select{font-size:16px;min-height:44px}
 .filter-chip[aria-pressed="true"],.month-layout button[aria-pressed="true"],.pin-button[aria-pressed="true"]{background:#225ba5;border-color:#225ba5;color:white}
 .filter-chip[aria-pressed="true"] span{color:#e4f1ff}
 .month-filter-info{margin:3px 0 8px}
-.card-sort{justify-content:flex-end;margin:8px 0}
+.card-sort{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0;white-space:nowrap;font-size:14px}.card-sort select{min-height:40px}.recognition-details .record-card-heading{margin-top:24px;padding-top:14px;border-top:1px solid var(--rule)}
 .monthly-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 15px}
 .month-card{background:#f8fafc;border:1px solid var(--rule);border-radius:12px;padding:13px;min-width:0}
 .month-card-head,.month-card-distance,.month-card-details,.near-head,.pin-head,.pin-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -166,7 +166,7 @@ label input,label select{font-size:16px;min-height:44px}
 .heatmap-panel{margin:20px 0 17px;padding:14px;border:1px solid var(--rule);border-radius:12px;background:#f7fafc}
 .heatmap-heading h3{margin:0 0 3px;color:#173c60}.heatmap-heading p{font-size:13px;color:var(--muted);margin:0 0 8px}
 .heatmap-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;font-size:13px;color:var(--muted)}.heatmap-legend>span{display:inline-flex;align-items:center;gap:5px}
-.heatmap-scroll{max-height:clamp(260px,55vh,500px);max-height:clamp(260px,55dvh,500px);overflow:auto;isolation:isolate;background:white}
+.heatmap-scroll{max-height:none;overflow-x:auto;isolation:isolate;background:white}
 .heatmap-table{width:100%;min-width:340px;table-layout:fixed;border-spacing:0;border-collapse:separate;--heat-name:84px}
 .heatmap-table th,.heatmap-table td{padding:5px 3px!important;text-align:center!important;vertical-align:middle;font-size:13px;border-bottom:1px solid var(--rule)}
 .heatmap-table th{background:#eaf0f6;position:sticky;top:0;z-index:3}
@@ -566,8 +566,8 @@ html:not([data-theme="dark"]) .negative,html[data-theme="dark"] .negative{color:
  footer .admin-link{width:100%;min-height:44px}
  .share-warning{font-size:13px}
 
-.annual-scroll{max-height:clamp(220px,60vh,540px);max-height:clamp(220px,60dvh,540px)}
-.monthly-cards{grid-template-columns:1fr}.month-tools{align-items:stretch;gap:7px}.month-filters,.month-layout{width:100%}.month-layout button{flex:1}.filter-chip,.month-layout button,.pin-button{min-height:44px}.card-sort{justify-content:space-between}.near-person{max-width:100%}
+
+.monthly-cards{grid-template-columns:1fr}.month-tools{align-items:stretch;gap:7px}.month-filters,.month-layout{width:100%}.month-layout button{flex:1}.filter-chip,.month-layout button,.pin-button{min-height:44px}.card-sort{justify-content:space-between;width:100%;margin:0}.near-person{max-width:100%}
 .season-banner{padding:12px;gap:8px}.season-metrics>div{padding:8px}.season-metrics b{font-size:20px}.season-intro strong{font-size:17px}.heatmap-panel{padding:9px}.heatmap-table{--heat-name:72px;min-width:332px}.heatmap-table th,.heatmap-table td{font-size:12px;padding:5px 1px!important}.heatmap-table th:first-child,.heatmap-table td:first-child:not([colspan]){padding-left:5px!important}.heat-cell{max-width:20px;height:22px}
 .theme-toggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:48px;height:48px}body{padding-bottom:80px;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .crew-growth-panel{padding:12px}.crew-trend-pair{grid-template-columns:1fr;gap:10px}.crew-trend-chart{--trend-height:92px;--trend-inset:3px}.milestone-tile{padding:8px 6px}.milestone-tile>span{font-size:12px}.milestone-tile>strong{font-size:25px}.crew-trend-chart{padding:8px}.crew-trend-bars{gap:2px}.crew-trend-bars .crew-trend-col{font-size:12px;padding:2px 0}
