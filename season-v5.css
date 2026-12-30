@@ -1,0 +1,27 @@
+/* Small seasonal touches confined to the banner, never the tabs or tables. */
+#crewHeader { position:relative; isolation:isolate; overflow:hidden; }
+#crewHeader > :not(.crew-season-decor) { position:relative; z-index:1; }
+#crewHeader > .crew-season-decor { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.crew-season-decor .crew-season-particle { position:absolute; left:var(--left); top:var(--top); width:var(--size); height:var(--size); transform:translate(-50%,-50%) rotate(var(--angle)); opacity:.48; animation:crewSeasonFall var(--duration) ease-out var(--delay) both; }
+.crew-season-decor[data-season="winter"] .crew-season-particle { width:calc(var(--size) + 8px); height:calc(var(--size) + 8px); background:#547d9c; mask:url("snowflake-v1.svg") center / contain no-repeat; -webkit-mask:url("snowflake-v1.svg") center / contain no-repeat; opacity:.84; }
+[data-theme="dark"] .crew-season-decor[data-season="winter"] .crew-season-particle { background:#d7eaff; opacity:.72; }
+.crew-season-decor[data-season="spring"] .crew-season-particle { border-radius:80% 10% 75% 25%; background:linear-gradient(135deg,#f4a3bc,#f9cbd8); }
+.crew-season-decor[data-season="summer"] .crew-season-particle { border-radius:50%; background:radial-gradient(circle,#ffcf59 0 25%,#ffd97290 43%,transparent 73%); width:calc(var(--size)*2.5); height:calc(var(--size)*2.5); animation-name:crewSeasonGlow; }
+.crew-season-decor[data-season="autumn"] .crew-season-particle { border-radius:75% 15% 75% 15%; background:linear-gradient(130deg,#f5a54d,#bd5a1f); }
+@keyframes crewSeasonFall { from { transform:translate(calc(-50% + var(--drift)),-135px) rotate(calc(var(--angle) - 80deg)); opacity:0; } 22% {opacity:.55;} to { transform:translate(-50%,-50%) rotate(var(--angle)); } }
+@keyframes crewSeasonGlow { from {transform:translate(-50%,-50%) scale(.4);opacity:0;} 45% {opacity:.75;} to {transform:translate(-50%,-50%) scale(1);} }
+@media (max-width:740px) { .crew-season-decor .crew-season-particle:nth-child(n+11){display:none;} .crew-season-decor .crew-season-particle{opacity:.31;} .crew-season-decor[data-season="winter"] .crew-season-particle{opacity:.78;} [data-theme="dark"] .crew-season-decor[data-season="winter"] .crew-season-particle{opacity:.72;} }
+@media (prefers-reduced-motion:reduce) { .crew-season-decor .crew-season-particle{animation:none;} }
+
+/* A soft snowbank atop the nav; purely decorative and winter-only. */
+.shell:has(#crewHeader .crew-season-decor[data-season="winter"]) .tabs { position:relative; margin-top:9px; }
+.shell:has(#crewHeader .crew-season-decor[data-season="winter"]) .tabs::before {
+  content:""; position:absolute; pointer-events:none; z-index:1;
+  left:2px; right:2px; top:-19px; height:25px;
+  background:url("snowbank-v2.svg") center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .shell:has(#crewHeader .crew-season-decor[data-season="winter"]) .tabs::before { opacity:.94; }
+@media(max-width:740px){
+ .shell:has(#crewHeader .crew-season-decor[data-season="winter"]) .tabs::before{top:-13px;height:18px;}
+ .shell:has(#crewHeader .crew-season-decor[data-season="winter"]) .tabs{margin-top:6px;}
+}
