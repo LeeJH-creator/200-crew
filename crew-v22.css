@@ -109,7 +109,8 @@ label input,label select{font-size:16px;min-height:44px}
 
 
 /* Freeze the header row inside the vertically and horizontally scrollable rank tables. */
-.monthly-scroll,.annual-scroll{max-height:clamp(240px,65vh,640px);max-height:clamp(240px,65dvh,640px);overflow:auto}
+.annual-scroll{max-height:clamp(240px,65vh,640px);max-height:clamp(240px,65dvh,640px);overflow:auto}
+.monthly-scroll{max-height:none;overflow-x:auto}
 .monthly-table thead th,.annual-table thead th{position:sticky;top:0;z-index:3;background:#f2f5f9;box-shadow:inset 0 -1px #cbd5e1}
 .monthly-table thead th:nth-child(-n+2),.annual-table thead th:nth-child(-n+2){z-index:4;background:#e5eaf1}
 .monthly-table thead th:nth-child(2),.annual-table thead th:nth-child(2){box-shadow:2px 0 3px #33415519,inset 0 -1px #cbd5e1}
@@ -472,7 +473,19 @@ html[data-theme="dark"] .negative{color:#ffb39a;font-weight:650}
 #monthly .subhead{margin:5px 0}
 #monthly .month-filter-info{margin:3px 0}
 #monthly #monthMilestones .milestone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#monthly #seasonMonthly,#monthly #nearEncourage,#monthly #monthMilestones{margin-top:12px}
+#monthly #seasonMonthly,#monthly #monthMilestones{margin-top:12px}
+/* Compact encouragement strip and distinct table-column control. */
+#monthly #nearEncourage{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;padding:7px 10px;margin:5px 0 8px;font-size:14px;line-height:1.5}
+.near-strip-label{color:#87591c;font-weight:800;white-space:nowrap}
+.near-strip-names{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0}
+.near-strip-person{white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.near-strip-person small,.near-strip-time{color:var(--muted);font-size:13px}
+.near-strip-time{white-space:nowrap;margin-left:auto}
+.near-strip-dot{color:var(--muted)}
+html[data-theme="dark"] .near-strip-label{color:#ffda91}
+.month-view-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.month-detail-option{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px;border-left:1px solid var(--rule);font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap}
+.month-detail-option input{width:17px;height:17px;min-width:17px;margin:0;accent-color:var(--blue);padding:0;cursor:pointer}
 .personal-empty{padding:25px 16px;text-align:center;border:1px solid var(--rule);border-radius:10px;color:var(--muted)}
 .personal-empty h3{color:var(--ink)}
 html:not([data-theme="dark"]) .stats>.stat:nth-child(2){background:#eef5ef;border-color:#d7e6db}
@@ -544,7 +557,7 @@ html:not([data-theme="dark"]) .negative,html[data-theme="dark"] .negative{color:
  footer .admin-link{width:100%;min-height:44px}
  .share-warning{font-size:13px}
 
-.monthly-scroll,.annual-scroll{max-height:clamp(220px,60vh,540px);max-height:clamp(220px,60dvh,540px)}
+.annual-scroll{max-height:clamp(220px,60vh,540px);max-height:clamp(220px,60dvh,540px)}
 .monthly-cards{grid-template-columns:1fr}.month-tools{align-items:stretch;gap:7px}.month-filters,.month-layout{width:100%}.month-layout button{flex:1}.filter-chip,.month-layout button,.pin-button{min-height:44px}.card-sort{justify-content:space-between}.near-person{max-width:100%}
 .season-banner{padding:12px;gap:8px}.season-metrics>div{padding:8px}.season-metrics b{font-size:20px}.season-intro strong{font-size:17px}.heatmap-panel{padding:9px}.heatmap-table{--heat-name:72px;min-width:332px}.heatmap-table th,.heatmap-table td{font-size:12px;padding:5px 1px!important}.heatmap-table th:first-child,.heatmap-table td:first-child:not([colspan]){padding-left:5px!important}.heat-cell{max-width:20px;height:22px}
 .theme-toggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:48px;height:48px}body{padding-bottom:80px;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
@@ -555,6 +568,10 @@ html:not([data-theme="dark"]) .negative,html[data-theme="dark"] .negative{color:
  #monthly .stats .stat{padding:7px 9px}
  #monthly .stats .stat b{font-size:22px}
  #monthly .month-layout button{min-height:40px}
+ #monthly .month-view-options{width:100%;gap:6px}
+ #monthly .month-detail-option{border-left:0;padding:2px 0;min-height:36px}
+ #monthly #nearEncourage{gap:4px 7px;padding:7px 9px}
+ #monthly .near-strip-time{margin-left:0}
  #monthly .month-filters{gap:4px}
  #monthly .monthly-table:not(.detailed){min-width:650px}
 }
