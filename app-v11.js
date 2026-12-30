@@ -168,18 +168,29 @@ function seasonSummary(d,year){
  const total=Crew.round(a.rows.reduce((s,r)=>s+r.total,0));
  return {year,total,laps:total/EARTH_CIRCUMFERENCE_KM,registered:a.coverage,finalized:a.finalCount,participants:a.rows.length,provisional:a.months.some(m=>!m.final)};
 }
-function renderSeason(containerId,year){
- const box=$(containerId);if(!box)return;const s=seasonSummary(data,year);
- box.hidden=!s.registered;if(!s.registered){box.innerHTML='';return}
- const globe='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M5.7 9.5h20.6M5.7 22.5h20.6"/></svg>';
- box.innerHTML='<div class="season-intro"><div class="season-globe">'+globe+'</div><div><strong>'+esc(year)+' 시즌 함께 달린 거리</strong><span>'+s.participants+'명 · '+s.registered+'개월 등록 · '+s.finalized+'개월 확정'+(s.provisional?' · 잠정 포함':'')+'</span></div></div><div class="season-metrics"><div><small>누적거리</small><b>'+num(s.total)+' km</b></div><div><small>지구 둘레 환산</small><b>'+s.laps.toFixed(2)+' 바퀴</b></div></div><p>함께 달린 우리의 꾸준함 · 지구 둘레 약 '+EARTH_CIRCUMFERENCE_KM.toLocaleString('ko-KR')+' km 기준'+(s.provisional?' · 진행 중인 월을 포함한 잠정 집계':'')+'</p>';
+function historySummary(d){
+ const years=[...new Set(d.months.map(m=>m.month.slice(0,4)))].sort();
+ const rows=years.map(year=>{
+  const months=d.months.filter(m=>m.month.startsWith(year+'-'));
+  const total=Crew.round(months.reduce((s,m)=>s+m.members.reduce((t,r)=>t+r.km,0),0));
+  const confirmed=Crew.round(months.filter(m=>m.final).reduce((s,m)=>s+m.members.reduce((t,r)=>t+r.km,0),0));
+  const participants=new Set(months.flatMap(m=>m.members.map(r=>r.id))).size;
+  const achievements=months.filter(m=>m.final).reduce((s,m)=>s+m.members.filter(r=>r.km>=200).length,0);
+  return {year,total,confirmed,participants,achievements,registered:months.length,finalized:months.filter(m=>m.final).length};
+ });
+ const total=Crew.round(rows.reduce((s,r)=>s+r.total,0));
+ return {rows,total,laps:total/EARTH_CIRCUMFERENCE_KM,months:d.months.length,achievements:rows.reduce((s,r)=>s+r.achievements,0),pending:rows.filter(r=>r.finalized<r.registered)};
 }
-function seasonalMonthlyBanner(){
- const box=$('seasonMonthly');if(!box)return;
- const yr=selectedMonth.slice(0,4),mon=selectedMonth.slice(5);
- if(mon==='12')renderSeason('seasonMonthly',yr);
- else if(mon==='01')renderSeason('seasonMonthly',String(Number(yr)-1));
- else{box.hidden=true;box.innerHTML=''}
+function renderHistory(){
+ const box=$('seasonAnnual');if(!box)return;const h=historySummary(data),rows=h.rows;
+ box.hidden=!rows.length;if(!rows.length){box.innerHTML='';return}
+ const max=Math.max(10000,Math.ceil(Math.max(...rows.map(r=>r.total))/10000)*10000);
+ const first=rows[0].year,last=rows.at(-1).year,n=rows.length;
+ const heading='함께 달린 '+n+'년',span=first===last?first+'년':first+' – '+last;
+ box.innerHTML='<div class="history-heading"><h3>'+heading+'</h3><p>'+span+' · '+h.months+'개월 기록</p></div><div class="history-hero"><div class="history-total"><span>'+n+'년 누적거리</span><strong>'+num(h.total)+' <small>km</small></strong></div><div class="history-summary"><strong>지구 약 '+h.laps.toFixed(2)+'바퀴</strong><b>200 km 달성 '+h.achievements.toLocaleString('ko-KR')+'회 (확정)</b></div></div><h4>연도별 비교</h4><div class="history-col-head" aria-hidden="true"><span>연도</span><span>누적거리 (km)</span><span>참가 인원</span><span>200 km 달성</span></div><div class="history-rows">'+rows.map(r=>{
+  const pending=r.finalized<r.registered,confirmed=r.confirmed/max*100,provisional=Math.max(0,(r.total-r.confirmed)/max*100);
+  return '<article class="history-row"><div class="history-year"><strong>'+r.year+'</strong>'+(pending?'<small>잠정 포함</small>':'')+'</div><div class="history-distance"><strong>'+num(r.total)+' <small>km</small></strong><div class="history-track" role="img" aria-label="'+esc(r.year+'년 확정 '+km(r.confirmed)+(pending?' · 잠정 '+km(Crew.round(r.total-r.confirmed)):''))+'"><i style="width:'+confirmed+'%"></i>'+(pending?'<i class="history-provisional" style="width:'+provisional+'%"></i>':'')+'</div></div><div class="history-people"><span>참가 인원</span><strong>'+r.participants+'명</strong></div><div class="history-achievements"><span>200 km 달성</span><strong>'+r.achievements+'회</strong>'+(pending?'<small>'+r.finalized+'개월 확정</small>':'')+'</div></article>';
+ }).join('')+'</div><p class="history-note">'+(h.pending.length?'빗금은 진행 중인 월의 잠정 거리입니다. ':'')+'달성 횟수는 월말 확정 기록만 집계합니다.</p>';
 }
 const HEAT_LABELS={hit:'달성(확정)',miss:'미달성(확정)',pending:'잠정 기록',absent:'등록 기록 없음',undated:'월 미등록'};
 function heatmapEntry(m,id){
@@ -216,7 +227,7 @@ function monthlyView(){
  else{cols.push(['delta','전월 차이']);if(monthDetailed)cols.push(['rate','향상률']);}
  const st=sortState.monthly;if(!cols.some(c=>c[0]===st.key)&&!(monthLayout==='cards'&&st.key==='estimatedDelta')){st.key='rank';st.dir='asc'}
  $('monthHead').innerHTML=sortHead('monthly',cols);const table=document.querySelector('.monthly-table');table?.classList.toggle('provisional',provisional);table?.classList.toggle('detailed',monthDetailed);
- const activeFilter=renderMonthTools(x,provisional);renderMonthHighlights(x,provisional);renderMilestones(x);seasonalMonthlyBanner();
+ const activeFilter=renderMonthTools(x,provisional);renderMonthHighlights(x,provisional);renderMilestones(x);
  if(!x){$('monthInfo').textContent=selectedMonth+' · 등록된 자료 없음';$('monthTiming').textContent='';$('monthStats').innerHTML='';$('monthRows').innerHTML=blank(cols.length,'아직 자료가 등록되지 않았습니다.');if($('monthlyCards'))$('monthlyCards').innerHTML='<p class="hint">아직 자료가 등록되지 않았습니다.</p>';if($('monthFilterInfo'))$('monthFilterInfo').textContent='';return}
  const t=x.timing;
  $('monthInfo').textContent=x.m.asOf+(t.hasTime?' '+x.m.asOfTime+' KST':'')+' 기준 · '+(x.m.final?'월말 확정':('잠정 · 경과 '+num(t.elapsed)+'/'+t.total+'일 · 남은 '+remainingTimeLabel(t)));
@@ -228,7 +239,7 @@ function monthlyView(){
  $('monthRows').innerHTML=rows.length?rows.map(r=>'<tr'+(r.near?' class="near-row"':'')+'>'+cols.map(([key])=>cells[key](r)).join('')+'</tr>').join(''):blank(cols.length,'해당 회원이 없습니다.');
 }
 function annualView(){
- renderSeason('seasonAnnual',selectedYear);renderAnnualTrend();
+ renderHistory();renderAnnualTrend();
  let a=Crew.annual(data,selectedYear), finals=Crew.annual({...data,months:data.months.filter(m=>m.final)},selectedYear), byFinal=new Map(finals.rows.map(r=>[r.id,r]));
  let interim=new Set(a.months.filter(m=>!m.final).map(m=>m.month));$('annualInfo').textContent=selectedYear+'년 · '+a.coverage+'/12개월 등록 · '+a.finalCount+'개월 확정 (미등록 월 제외)';
  let sum=a.rows.reduce((s,x)=>s+x.total,0), count=finals.rows.reduce((s,x)=>s+x.participated,0), ach=finals.rows.reduce((s,x)=>s+x.achieved,0);

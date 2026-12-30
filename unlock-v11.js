@@ -10,7 +10,7 @@ window.addEventListener('hashchange',()=>location.reload());
   const response=await fetch('records.enc.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
   if(!response.ok)throw Error('Unavailable');
   window.CREW_DATA=Crew.validate(await CrewCrypto.open(key,await response.json()));
-  const script=document.createElement('script');script.src='app-v11.js?v=34';
+  const script=document.createElement('script');script.src='app-v11.js?v=35';
   script.onload=()=>{if(!window.CREW_READY){msg.textContent='화면을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';return}gate.hidden=true;document.querySelector('main').hidden=false;document.querySelector('footer').hidden=false};
   script.onerror=()=>{msg.textContent='화면을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'};
   document.body.append(script);

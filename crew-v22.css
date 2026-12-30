@@ -503,7 +503,61 @@ html:not([data-theme="dark"]) .stats>.stat:nth-child(4){background:#f0f2f4;borde
 html:not([data-theme="dark"]) .negative,html[data-theme="dark"] .negative{color:var(--muted);font-weight:500}
 
 /* Consolidated mobile rules */
+
+/* Approved archive comparison: aggregate history; no new tab or data schema. */
+.history-panel{--history-accent:#a63d07;--history-bar:#d85a12;--history-tint:#f7e8db;--history-border:#e6cdb8;--history-track:#eceee9;--history-row:#f9f9f6;--history-hit:#17613c;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px;margin:14px 0;color:var(--ink);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .history-panel{--history-accent:#ffba84;--history-bar:#ee8545;--history-tint:#382c25;--history-border:#70523d;--history-track:#424644;--history-row:#292b2b;--history-hit:#8ce3a6}
+.history-heading{text-align:left;padding:0;margin:0 0 14px}
+.history-heading h3{font-size:27px;font-weight:800;letter-spacing:-.04em;margin:0;color:var(--ink)}
+.history-heading p{font-size:15px;margin:3px 0;color:var(--muted)}
+.history-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--history-tint);border:1px solid var(--history-border);border-radius:11px;padding:13px 18px}
+.history-total>span{display:block;font-size:15px;font-weight:700;color:var(--history-accent)}
+.history-total>strong{display:block;font-size:clamp(28px,4vw,37px);font-weight:850;letter-spacing:-.04em;line-height:1.25}
+.history-total>strong small{font-size:18px;color:var(--history-accent)}
+.history-summary{display:grid;gap:3px;text-align:right}
+.history-summary>strong{font-size:21px;color:var(--history-accent)}
+.history-summary>b{font-size:18px;color:var(--history-hit)}
+.history-panel h4{font-size:20px;margin:19px 0 9px}
+.history-col-head,.history-row{display:grid;grid-template-columns:minmax(85px,.95fr) minmax(190px,3fr) minmax(90px,1fr) minmax(110px,1.25fr);align-items:center;gap:13px}
+.history-col-head{font-size:14px;color:var(--muted);font-weight:700;padding:0 2px 8px;text-align:right}
+.history-col-head>span:first-child,.history-col-head>span:nth-child(2){text-align:left}
+.history-row{border-top:1px solid var(--rule);padding:12px 2px}
+.history-year strong{font-size:21px;display:block}
+.history-year small,.history-achievements small{display:block;font-size:13px;color:var(--history-accent);line-height:1.4}
+.history-distance{display:flex;align-items:center;gap:10px;flex-direction:row-reverse;min-width:0}
+.history-distance strong{font-size:18px;white-space:nowrap;font-weight:800}
+.history-distance strong small{font-size:12px;color:var(--muted)}
+.history-track{height:13px;min-width:0;flex:1;display:flex;overflow:hidden;background:var(--history-track);border-radius:8px}
+.history-track i{display:block;height:100%;background:var(--history-bar);flex:none}
+.history-track .history-provisional{background:repeating-linear-gradient(115deg,var(--history-tint) 0 4px,var(--history-accent) 4px 5px,var(--history-tint) 5px 8px)}
+.history-people,.history-achievements{text-align:right;min-width:0}
+.history-people>span,.history-achievements>span{display:none}
+.history-people>strong,.history-achievements>strong{display:block;font-size:20px;font-weight:800;line-height:1.3}
+.history-achievements>strong{color:var(--history-hit)}
+.history-note{font-size:14px;color:var(--muted);border-top:1px solid var(--rule);margin:0;padding-top:12px;line-height:1.6}
+
 @media(max-width:740px){
+ .history-panel{padding:14px;margin:12px 0}
+ .history-heading h3{font-size:27px}
+ .history-hero{display:block;padding:12px 14px}
+ .history-total>strong{font-size:clamp(26px,7.8vw,32px)}
+ .history-summary{text-align:left;gap:1px;margin-top:9px}
+ .history-summary>strong{font-size:17px}
+ .history-summary>b{font-size:18px}
+ .history-col-head{display:none}
+ .history-rows{display:grid;gap:11px}
+ .history-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;background:var(--history-row);border:1px solid var(--rule);border-radius:10px;padding:12px}
+ .history-year{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .history-distance{grid-column:1/-1;display:grid;gap:7px}
+ .history-distance strong{font-size:21px}
+ .history-distance strong small{font-size:15px}
+ .history-track{width:100%}
+ .history-people,.history-achievements{border-top:1px solid var(--rule);padding-top:7px;text-align:left}
+ .history-people>span,.history-achievements>span{display:block;font-size:14px;font-weight:700;color:var(--muted)}
+ .history-people>strong,.history-achievements>strong{font-size:23px;font-weight:850}
+ .history-achievements small{font-size:12px}
+ .history-note{border-top:0;font-size:13px}
+
 
  .rank-neighbors{padding:11px}.neighbor-comparison{gap:7px;flex-direction:column;align-items:stretch}.neighbor-side{font-size:15px}.neighbor-heading>span{font-size:13px}.neighbor-caption{font-size:12px}
  .shell{margin:5px auto 14px;padding:10px 9px 0;border-radius:10px;max-width:100%}
