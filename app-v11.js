@@ -218,7 +218,7 @@ function monthlyView(){
  const activeFilter=renderMonthTools(x,provisional);renderMonthHighlights(x,provisional);renderMilestones(x);seasonalMonthlyBanner();
  if(!x){$('monthInfo').textContent=selectedMonth+' · 등록된 자료 없음';$('monthTiming').textContent='';$('monthStats').innerHTML='';$('monthRows').innerHTML=blank(cols.length,'아직 자료가 등록되지 않았습니다.');if($('monthlyCards'))$('monthlyCards').innerHTML='<p class="hint">아직 자료가 등록되지 않았습니다.</p>';if($('monthFilterInfo'))$('monthFilterInfo').textContent='';return}
  const t=x.timing;
- $('monthInfo').textContent=x.month+' · '+x.m.asOf+(t.hasTime?' '+x.m.asOfTime+' KST':'')+' 기준 · '+(x.m.final?'월말 확정':('잠정 · 경과 '+num(t.elapsed)+'/'+t.total+'일 · 남은 '+remainingTimeLabel(t)));
+ $('monthInfo').textContent=x.m.asOf+(t.hasTime?' '+x.m.asOfTime+' KST':'')+' 기준 · '+(x.m.final?'월말 확정':('잠정 · 경과 '+num(t.elapsed)+'/'+t.total+'일 · 남은 '+remainingTimeLabel(t)));
  $('monthTiming').textContent=x.m.final?'전월 확정 실적과 비교합니다. 전월 50km 미만은 향상률을 표시하지 않습니다.':'월말 예상 = 현재 일평균 × 월 전체 일수. 하루 필요 30km 초과 및 전월 50km 미만의 예상 향상률은 —로 표시합니다.'+(t.hasTime?' 집계 시각 기준.':' 기준일 포함 경과일 계산.');
  $('monthStats').innerHTML=stat('참가자',x.rows.length+'명','등록 인원')+stat('200km 달성',x.achieved+'명',x.rows.length?'달성률 '+pct(x.achieved/x.rows.length):'—')+(provisional?stat('월말 예상 달성',x.projected+'명','현재 페이스 유지 가정'):stat('전체 거리',km(x.total),'월말 확정'))+stat('평균 거리',km(x.average),provisional?'전체 '+km(x.total):'참가자 평균');
  const q=$('query').value.trim().toLowerCase(),rows=Crew.sortedRows(x.rows.filter(r=>r.name.toLowerCase().includes(q)&&activeFilter(r)),st.key,st.dir,(r,k)=>k==='achieved'?Number(r.achieved):k==='estimatedRate'?shownRate(r,true):k==='rate'?shownRate(r,false):k==='perDay'?(r.perDay>30?null:r.perDay):r[k]);
