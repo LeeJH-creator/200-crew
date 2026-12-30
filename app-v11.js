@@ -113,16 +113,24 @@ function selectTrendMonth(month){
  const detail=$('annualTrendDetail');if(detail)detail.textContent=trendDetail(row);
  document.querySelectorAll('button[data-trend-month]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trendMonth===month)));
 }
+// Two equal intervals, rounded up to a readable domain; no data changes.
+function trendAxisMax(values){
+ const target=Math.max(1,...values.map(v=>v??0))*1.08/2;
+ const unit=10**Math.floor(Math.log10(Math.max(1,target)));
+ const step=([1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=target)||10)*unit;
+ return 2*step;
+}
 function renderAnnualTrend(){
  const box=$('annualTrend');if(!box)return;
  const rows=annualTrendData(data,selectedYear);
  if(!trendMonth?.startsWith(selectedYear+'-'))trendMonth=(rows.filter(r=>r.total!==null).at(-1)||rows[0]).month;
  function chart(key,title){
-  const max=Math.max(1,...rows.map(r=>r[key]??0))*1.08;
-  return '<div class="crew-trend-chart"><div class="crew-trend-title"><strong>'+title+'</strong><small>km</small></div><div class="crew-trend-bars">'+rows.map(r=>{const value=r[key],mon=Number(r.month.slice(5));const label=mon+'월 '+title+' '+(value===null?'미등록':km(value)+(r.final?' · 확정':' · 잠정'));
-   const height=value===null?0:Math.max(2,value/max*100);
-   return '<button type="button" class="crew-trend-col" data-trend-month="'+r.month+'" aria-pressed="'+String(trendMonth===r.month)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="crew-trend-track"><i class="'+(value===null?'missing':r.final?'final':'provisional')+'" style="height:'+height+'%"></i>'+(value===null?'<small>—</small>':'')+'</span><span>'+mon+'</span></button>';
-  }).join('')+'</div></div>';
+  const max=trendAxisMax(rows.map(r=>r[key]));
+  const axis='<div class="crew-trend-axis" aria-hidden="true">'+[max,max/2,0].map((v,i)=>'<span style="top:'+(i*50)+'%">'+v.toLocaleString('ko-KR',{maximumFractionDigits:1})+'</span>').join('')+'</div>';
+  return '<div class="crew-trend-chart"><div class="crew-trend-title"><strong>'+title+'</strong><small>km</small></div><div class="crew-trend-plot">'+axis+'<div class="crew-trend-bars">'+rows.map(r=>{const value=r[key],mon=Number(r.month.slice(5));const label=mon+'월 '+title+' '+(value===null?'미등록':km(value)+(r.final?' · 확정':' · 잠정'));
+   const height=value===null?0:value/max*100;
+   return '<button type="button" class="crew-trend-col" data-trend-month="'+r.month+'" aria-pressed="'+String(trendMonth===r.month)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="crew-trend-track"><i class="'+(value===null?'missing':(r.final?'final':'provisional')+(value===0?' zero':'') )+'" style="height:'+height+'%"></i>'+(value===null?'<small>—</small>':'')+'</span><span>'+mon+'</span></button>';
+  }).join('')+'</div></div></div>';
  }
  box.innerHTML='<div class="crew-growth-heading"><h3>월별 거리 추이</h3><span>'+esc(selectedYear)+'년</span></div><p class="crew-growth-note">참가자 평균은 해당 월 등록 인원으로 나눈 값입니다. 잠정 월은 빗금, 미등록 월은 —로 표시됩니다.</p><div class="crew-trend-pair">'+chart('total','전체 거리')+chart('average','참가자 평균')+'</div><p id="annualTrendDetail" class="crew-trend-detail" aria-live="polite">'+esc(trendDetail(rows.find(r=>r.month===trendMonth)||rows[0]))+'</p><p class="crew-growth-note">막대 또는 월을 누르면 실제 거리와 참가 인원을 확인할 수 있어요.</p>';
 }
